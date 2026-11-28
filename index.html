@@ -307,6 +307,21 @@ body{overflow-x:hidden}
   .hbar{grid-template-columns:minmax(80px,38%) 1fr auto}
   .pipe div{min-width:calc(33% - 8px);padding:8px 10px}.pipe b{font-size:18px}
 }
+.insrow{display:grid;grid-template-columns:1.6fr .7fr 1fr .9fr 30px;gap:10px;align-items:end;margin-bottom:10px}
+.insrow .custo{font-weight:700;padding:9px 0;font-variant-numeric:tabular-nums}
+@media(max-width:700px){
+  .insrow{grid-template-columns:1fr 1fr 40px;gap:10px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+  .insrow .f:first-child{grid-column:1/3;grid-row:1}.insrow .x{grid-column:3;grid-row:1;align-self:end}
+  .insrow .f:nth-child(2){grid-column:1;grid-row:2}.insrow .f:nth-child(3){grid-column:2/4;grid-row:2}.insrow .f:nth-child(4){grid-column:1/-1;grid-row:3}
+  #tab-estoque #ins-tbl,#tab-estoque #ins-tbl tr,#tab-estoque #ins-tbl td{display:block}
+  #ins-tbl tr[data-id]{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);position:relative}
+  #ins-tbl td{border:0;padding:0;min-width:0}
+  #ins-tbl td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+  #ins-tbl td input,#ins-tbl td select{width:100%!important;min-width:0!important}
+  #ins-tbl .i-nome{grid-column:1/-1;padding-right:50px!important}
+  #ins-tbl .c-del{position:absolute;right:0;top:34px}
+  #ins-tbl .i-un{font-weight:700;align-self:center;text-align:left}
+}
 footer{text-align:center;color:#4f5a78;font-size:12px;padding:10px 0 30px}
 </style>
 </head>
@@ -370,9 +385,12 @@ footer{text-align:center;color:#4f5a78;font-size:12px;padding:10px 0 30px}
     <div class="row">
       <div class="f"><label>Preparo + pós-processamento</label><div class="unit"><input type="number" min="0" data-k="maoMin"><em>min</em></div><small>Fatiar, retirar suporte, lixar, pintar</small></div>
       <div class="f"><label>Valor da sua hora</label><div class="unit pre"><em>R$</em><input type="number" min="0" data-k="maoHora"></div></div>
-      <div class="f"><label>Embalagem</label><div class="unit pre"><em>R$</em><input type="number" min="0" step="0.1" data-k="embalagem"></div></div>
-      <div class="f"><label>Outros (ímãs, tinta, parafusos)</label><div class="unit pre"><em>R$</em><input type="number" min="0" step="0.1" data-k="outros"></div></div>
+      <div class="f"><label>Outros gastos</label><div class="unit pre"><em>R$</em><input type="number" min="0" step="0.1" data-k="outros"></div><small>Valor avulso, fora do estoque</small></div>
     </div>
+    <div class="f" style="margin:16px 0 6px"><label>Embalagem e insumos usados (na impressão inteira)</label></div>
+    <div id="insrows"></div>
+    <button class="btn ghost sm" id="addins">+ Embalagem / insumo</button>
+    <p class="note">Escolha um item do estoque e a quantidade: o valor da unidade é calculado pelo preço do pacote. Ex.: 4 peças na mesa = 4 embalagens.</p>
   </div>
 
   <div class="card">
@@ -429,6 +447,19 @@ footer{text-align:center;color:#4f5a78;font-size:12px;padding:10px 0 30px}
     </div>
     <p class="note">Tudo é editável direto na tabela e salva sozinho. O "Restante" é descontado automaticamente quando uma encomenda vai para <b>Pronta</b> ou <b>Entregue</b>.</p>
   </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap" class="ins-topo">
+      <h2 style="margin:0">📦 Embalagens e insumos</h2>
+      <button class="btn sm" id="addinsumo">+ Adicionar insumo</button>
+    </div>
+    <div style="overflow-x:auto">
+    <table class="tbl"><thead><tr>
+      <th>Nome</th><th>Categoria</th><th>Unidades no pacote</th><th>Preço do pacote R$</th><th class="num">Valor da unidade</th><th>Restante (un)</th><th>Nível</th><th>Alerta abaixo de (un)</th><th></th>
+    </tr></thead><tbody id="ins-tbl"></tbody></table>
+    </div>
+    <p class="note">Cadastre o pacote como comprou (ex.: 50 caixas por R$ 45,00) e a página calcula o valor de cada unidade para usar no orçamento. Ao registrar uma nova compra, some as unidades em "Restante".</p>
+  </div>
 </section>
 
 <!-- ================= ENCOMENDAS ================= -->
@@ -456,6 +487,12 @@ footer{text-align:center;color:#4f5a78;font-size:12px;padding:10px 0 30px}
         <select id="o-fsel"></select><div class="unit"><input id="o-fg" type="number" min="0" placeholder="0"><em>g</em></div><button class="btn gray sm" id="o-fadd">Adicionar</button>
       </div>
       <div class="ordform-filas" id="o-filas"></div>
+    </div>
+    <div class="f somente-orc" style="margin-top:12px"><label>Embalagens e insumos (total da encomenda)</label>
+      <div class="filadd">
+        <select id="o-isel"></select><div class="unit"><input id="o-iq" type="number" min="0" placeholder="0"><em>un</em></div><button class="btn gray sm" id="o-iadd">Adicionar</button>
+      </div>
+      <div class="ordform-filas" id="o-ins"></div>
     </div>
     <p class="note" id="o-dica" hidden>Anote o pedido agora e calcule o preço depois. Ele fica em <b>A orçar</b>, e o botão <b>Fazer orçamento</b> leva para a calculadora.</p>
     <div style="display:flex;gap:8px;margin-top:14px;align-items:center">
@@ -595,6 +632,10 @@ if (!S.v) { S.calc = Object.assign(structuredClone(PADRAO.calc), {fil: S.calc?.f
 if (S.v === 2) { delete S.calc.consumo; S.v = 3; }
 if (S.v === 3) { S.calc.watts = 120; S.v = 4; }
 S.agenda = Object.assign({url:'', token:''}, S.agenda);
+// embalagens e insumos
+if (!S.insumos) S.insumos = [{id:'exemplo-caixa-kraft', nome:'Caixa kraft P', cat:'Embalagem', qtdPacote:50, precoPacote:45, rest:50, alerta:10}];
+if (!S.calc.ins) { S.calc.ins = num(S.calc.embalagem) > 0 ? [{id:'', preco:num(S.calc.embalagem), q:1, cat:'Embalagem'}] : []; }
+delete S.calc.embalagem;
 S.wpp = Object.assign({auto:true, msg:'Olá, {cliente}! Sua encomenda *{peca}* está pronta para entrega ou retirada. 🚀\n— Universo 3D',
   autoOrc:true, msgOrc:'Olá, {cliente}! Segue o orçamento da *Universo 3D* 🚀\n\n*{peca}*\nQuantidade: {qtd}\nValor unitário: {valor}\n*Total: {total}*\nPrazo: {prazo}\n\nPosso confirmar o pedido?'}, S.wpp);
 S.calc = Object.assign(structuredClone(PADRAO.calc), S.calc);
@@ -610,7 +651,7 @@ $$('nav button').forEach(b => b.onclick = () => {
   if (b.dataset.tab === 'estoque') renderEstoque();
   if (b.dataset.tab === 'encomendas') renderEncomendas();
   if (b.dataset.tab === 'dashboard') renderDashboard();
-  if (b.dataset.tab === 'calc') { renderFil(); calc(); renderOrcbar(); }
+  if (b.dataset.tab === 'calc') { renderFil(); renderInsCalc(); calc(); renderOrcbar(); }
 });
 
 /* ================= CALCULADORA ================= */
@@ -648,6 +689,38 @@ function renderFil(){
 }
 $('#addfil').onclick = () => { S.calc.fil.push({spool: S.spools[0]?.id || '', precoKg:100, g:0}); save(); renderFil(); calc(); };
 
+const CATS_INS = ['Embalagem','Acabamento','Fixação','Brinde','Outro'];
+const insById = id => (S.insumos || []).find(i => i.id === id);
+const precoUnIns = i => num(i.qtdPacote) > 0 ? num(i.precoPacote) / num(i.qtdPacote) : 0;
+const insLabel = i => `${i.nome || '(sem nome)'} · ${brl(precoUnIns(i))}/un (${Math.round(num(i.rest))} un)`;
+function renderInsCalc(){
+  const box = $('#insrows');
+  box.innerHTML = S.calc.ins.map((r, i) => {
+    const it = insById(r.id), un = it ? precoUnIns(it) : num(r.preco);
+    const opts = `<option value="">Valor manual</option>` + S.insumos.map(x => `<option value="${x.id}" ${x.id===r.id?'selected':''}>${esc(insLabel(x))}</option>`).join('');
+    return `<div class="insrow" data-i="${i}">
+      <div class="f"><label>Item</label><select data-ik="id">${opts}</select></div>
+      <div class="f"><label>Quantidade</label><div class="unit"><input type="number" min="0" step="1" data-ik="q" value="${r.q}"><em>un</em></div></div>
+      <div class="f"><label>Valor da unidade</label><div class="unit pre"><em>R$</em><input type="number" min="0" step="0.01" data-ik="preco" value="${it ? un.toFixed(2) : r.preco}" ${it?'disabled':''}></div></div>
+      <div class="f"><label>Custo</label><div class="custo">${brl(un * num(r.q))}</div></div>
+      <button class="x" data-del title="Remover">×</button>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('.insrow').forEach(row => {
+    const i = +row.dataset.i;
+    row.querySelectorAll('[data-ik]').forEach(el => el.addEventListener('input', () => {
+      S.calc.ins[i][el.dataset.ik] = el.dataset.ik === 'id' ? el.value : num(el.value); save();
+      if (el.dataset.ik === 'id') renderInsCalc(); else { const it = insById(S.calc.ins[i].id); row.querySelector('.custo').textContent = brl((it ? precoUnIns(it) : num(S.calc.ins[i].preco)) * num(S.calc.ins[i].q)); }
+      calc();
+    }));
+    row.querySelector('[data-del]').onclick = () => { S.calc.ins.splice(i, 1); save(); renderInsCalc(); calc(); };
+  });
+}
+$('#addins').onclick = () => {
+  const emb = S.insumos.find(x => x.cat === 'Embalagem') || S.insumos[0];
+  S.calc.ins.push({id: emb ? emb.id : '', preco:0, q: emb && emb.cat === 'Embalagem' ? Math.max(1, Math.round(num(S.calc.pecas)) || 1) : 1});
+  save(); renderInsCalc(); calc();
+};
 function renderCanais(){
   $('#canalchips').innerHTML = S.canais.map(c => `<button class="chip ${c.id===S.calc.canal?'on':''}" data-c="${c.id}">${esc(c.nome)}</button>`).join('');
   $$('#canalchips .chip').forEach(b => b.onclick = () => { S.calc.canal = b.dataset.c; save(); renderCanais(); calc(); });
@@ -678,9 +751,11 @@ function custos(){
   const maquina = (num(c.impVida) > 0 ? num(c.impValor) / num(c.impVida) : 0) * hrs;
   const falha = (filamento + energia + maquina) * num(c.falha) / 100;
   const mao = num(c.maoMin) / 60 * num(c.maoHora);
+  let embalagem = 0, insumos = 0;
+  (c.ins || []).forEach(r => { const it = insById(r.id), v = (it ? precoUnIns(it) : num(r.preco)) * num(r.q); if ((it ? it.cat : r.cat) === 'Embalagem') embalagem += v; else insumos += v; });
   const itens = [
     ['Filamento', filamento / n], ['Energia', energia / n], ['Desgaste da máquina', maquina / n],
-    ['Margem para falhas', falha / n], ['Mão de obra', mao / n], ['Embalagem', num(c.embalagem) / n], ['Outros', num(c.outros) / n]
+    ['Margem para falhas', falha / n], ['Mão de obra', mao / n], ['Embalagem', embalagem / n], ['Outros insumos e gastos', (insumos + num(c.outros)) / n]
   ];
   return { itens, total: itens.reduce((a, b) => a + b[1], 0), n, gramas, hrs };
 }
@@ -748,6 +823,7 @@ function salvarOrcamentoNoPedido(o){
   o.valor = +preco.toFixed(2); o.canal = canal.id; o.custoUnit = +k.total.toFixed(4);
   o.filamentos = S.calc.fil.filter(f => num(f.g) > 0).map(f => ({spool: f.spool || '', g: num(f.g) / k.n * o.qtd, nomeManual: f.spool ? '' : 'Filamento (preço manual)'}));
   o.duracao = +(k.hrs / k.n * o.qtd).toFixed(2);
+  o.insumos = insDaCalc(k.n, o.qtd);
   const antes = o.status; o.status = 'Orçamento'; aplicaEstoque(o);
   delete S.calc.pedidoId; save(); renderOrcbar();
   filtro = 'Ativas'; $('nav [data-tab="encomendas"]').click();
@@ -755,6 +831,8 @@ function salvarOrcamentoNoPedido(o){
   if (antes === 'A orçar' && S.wpp.autoOrc) avisarWpp(o, 'orc');
 }
 let formCusto = null; // custo por peça vindo da calculadora
+// insumos do estoque usados na mesa, convertidos para a quantidade de peças do pedido
+function insDaCalc(n, qtd){ return (S.calc.ins || []).filter(r => r.id && insById(r.id) && num(r.q) > 0).map(r => ({id:r.id, q: +(num(r.q) / n * qtd).toFixed(3)})); }
 $('#virarEncomenda').onclick = () => {
   const ped = pedidoEmOrcamento(); if (ped) return salvarOrcamentoNoPedido(ped);
   const k = custos(), canal = S.canais.find(c => c.id === S.calc.canal) || S.canais[0];
@@ -764,7 +842,8 @@ $('#virarEncomenda').onclick = () => {
   $('#o-canal').value = canal.id;
   formFil = S.calc.fil.filter(f => num(f.g) > 0).map(f => ({spool: f.spool || '', g: num(f.g) / k.n, nomeManual: f.spool ? '' : 'Filamento (preço manual)'}));
   $('#o-dur').value = +(k.hrs / k.n).toFixed(2);
-  renderFormFil(); atualizaTotal();
+  formIns = insDaCalc(k.n, 1);
+  renderFormFil(); renderFormIns(); atualizaTotal();
   if (formFil.some(f => !spoolById(f.spool))) setTimeout(() => toast('Filamento com "Preço manual" não sai do estoque. Escolha um carretel se quiser o desconto.'), 2600);
   $('nav [data-tab="encomendas"]').click();
   $('#o-cliente').focus();
@@ -806,8 +885,32 @@ function renderEstoque(){
       S.spools = S.spools.filter(x => x.id !== s.id); save(); renderEstoque();
     };
   });
-  kpisEstoque();
+  renderInsumos(); kpisEstoque();
 }
+function renderInsumos(){
+  $('#ins-tbl').innerHTML = S.insumos.length ? S.insumos.map(i => {
+    const nivel = num(i.qtdPacote) > 0 ? Math.max(0, Math.min(1, num(i.rest) / num(i.qtdPacote))) : 0, baixo = num(i.rest) <= num(i.alerta);
+    return `<tr data-id="${i.id}">
+      <td class="i-nome" data-l="Nome"><input data-ik="nome" value="${esc(i.nome)}" placeholder="Ex.: Caixa kraft 10x10" style="min-width:150px"></td>
+      <td data-l="Categoria"><select data-ik="cat">${CATS_INS.map(c => `<option ${c===i.cat?'selected':''}>${c}</option>`).join('')}</select></td>
+      <td data-l="Unidades no pacote"><input type="number" min="1" data-ik="qtdPacote" value="${i.qtdPacote}" style="width:90px"></td>
+      <td data-l="Preço do pacote (R$)"><input type="number" min="0" step="0.01" data-ik="precoPacote" value="${i.precoPacote}" style="width:100px"></td>
+      <td class="num i-un" data-l="Valor da unidade" data-un>${brl(precoUnIns(i))}</td>
+      <td data-l="Restante (un)"><input type="number" min="0" data-ik="rest" value="${+num(i.rest).toFixed(2)}" style="width:80px;${baixo?'border-color:var(--bad);color:var(--bad);font-weight:700':''}"></td>
+      <td class="c-nivel" data-l="Nível"><div class="meter"><div style="width:${nivel*100}%;background:${baixo?'var(--bad)':nivel<.5?'var(--warn)':'var(--ok)'}"></div></div></td>
+      <td data-l="Alerta abaixo de (un)"><input type="number" min="0" data-ik="alerta" value="${i.alerta}" style="width:80px"></td>
+      <td class="c-del"><button class="x" data-del title="Excluir" aria-label="Excluir insumo">×</button></td></tr>`;
+  }).join('') : `<tr><td colspan="9" class="empty">Nenhum insumo ainda. Use Adicionar insumo.</td></tr>`;
+  $$('#ins-tbl tr[data-id]').forEach(tr => {
+    const it = insById(tr.dataset.id);
+    tr.querySelectorAll('[data-ik]').forEach(el => {
+      el.addEventListener('input', () => { const k = el.dataset.ik; it[k] = ['nome','cat'].includes(k) ? el.value : num(el.value); save(); tr.querySelector('[data-un]').textContent = brl(precoUnIns(it)); kpisEstoque(); });
+      el.addEventListener('change', () => { renderInsumos(); renderInsCalc(); calc(); });
+    });
+    tr.querySelector('[data-del]').onclick = e => { if (!confirmaInline(e.currentTarget)) return; S.insumos = S.insumos.filter(x => x.id !== it.id); S.calc.ins = S.calc.ins.filter(r => r.id !== it.id); save(); renderInsumos(); renderInsCalc(); calc(); };
+  });
+}
+$('#addinsumo').onclick = () => { S.insumos.unshift({id:uid(), nome:'', cat:'Embalagem', qtdPacote:50, precoPacote:0, rest:50, alerta:10}); save(); renderInsumos(); kpisEstoque(); $('#ins-tbl [data-ik="nome"]').focus(); };
 // confirmação sem janela: 1º clique arma, 2º clique confirma
 function confirmaInline(btn){
   if (btn.dataset.armed) return true;
@@ -819,11 +922,13 @@ function kpisEstoque(){
   const kg = S.spools.reduce((a, s) => a + num(s.rest), 0) / 1000;
   const valor = S.spools.reduce((a, s) => a + num(s.rest) / 1000 * precoKg(s), 0);
   const baixos = S.spools.filter(s => num(s.rest) <= num(s.alerta));
+  const insBaixos = (S.insumos || []).filter(i => num(i.rest) <= num(i.alerta));
+  const valorIns = (S.insumos || []).reduce((a, i) => a + num(i.rest) * precoUnIns(i), 0);
   $('#est-kpis').innerHTML = `
     <div class="kpi"><div class="l">Carretéis</div><div class="v">${S.spools.length}</div></div>
     <div class="kpi"><div class="l">Filamento disponível</div><div class="v">${kg.toLocaleString('pt-BR',{maximumFractionDigits:2})} kg</div></div>
-    <div class="kpi"><div class="l">Valor em estoque</div><div class="v">${brl(valor)}</div></div>
-    <div class="kpi ${baixos.length?'alert':''}"><div class="l">Acabando</div><div class="v">${baixos.length}</div>${baixos.length?`<div class="l" style="margin-top:4px">${baixos.map(s => `<span class="dot" style="background:${s.hex}"></span>${esc(s.material+' '+s.cor)}`).join(' &nbsp;')}</div>`:''}</div>`;
+    <div class="kpi"><div class="l">Valor em estoque</div><div class="v">${brl(valor + valorIns)}</div><div class="l" style="margin-top:4px">filamento ${brl(valor)} · insumos ${brl(valorIns)}</div></div>
+    <div class="kpi ${baixos.length + insBaixos.length?'alert':''}"><div class="l">Acabando</div><div class="v">${baixos.length + insBaixos.length}</div>${baixos.length + insBaixos.length?`<div class="l" style="margin-top:4px">${baixos.map(s => `<span class="dot" style="background:${s.hex}"></span>${esc(s.material+' '+s.cor)}`).concat(insBaixos.map(i => '📦 ' + esc(i.nome))).join(' &nbsp;')}</div>`:''}</div>`;
 }
 $('#est-busca').addEventListener('input', renderEstoque);
 $('#addspool').onclick = () => {
@@ -833,7 +938,7 @@ $('#addspool').onclick = () => {
 };
 
 /* ================= ENCOMENDAS ================= */
-let editId = null, formFil = [], filtro = 'Ativas';
+let editId = null, formFil = [], formIns = [], filtro = 'Ativas';
 // ativa = ainda em produção OU ainda não paga (canceladas não contam)
 const faltaPagar = o => Math.max(0, num(o.qtd) * num(o.valor) - num(o.sinal)) > 0.005;
 const ehAtiva = o => o.status !== 'Cancelada' && (o.status !== 'Entregue' || faltaPagar(o));
@@ -841,7 +946,17 @@ $('#o-status').innerHTML = STATUS.map(s => `<option>${s}</option>`).join('');
 function renderSelects(){
   $('#o-canal').innerHTML = S.canais.map(c => `<option value="${c.id}">${esc(c.nome)}</option>`).join('');
   $('#o-fsel').innerHTML = `<option value="">Escolha o carretel…</option>` + S.spools.map(s => `<option value="${s.id}">${esc(spoolLabel(s))}</option>`).join('');
+  $('#o-isel').innerHTML = `<option value="">Escolha a embalagem/insumo…</option>` + (S.insumos || []).map(i => `<option value="${i.id}">${esc(insLabel(i))}</option>`).join('');
 }
+function renderFormIns(){
+  $('#o-ins').innerHTML = formIns.map((r, i) => { const it = insById(r.id); return `<span class="fchip">📦 ${esc(it ? it.nome : 'Insumo removido')} · ${+num(r.q).toFixed(2)} un${it ? ' · ' + brl(precoUnIns(it) * num(r.q)) : ''}<button class="x" data-i="${i}">×</button></span>`; }).join('');
+  $$('#o-ins .x').forEach(b => b.onclick = () => { formIns.splice(+b.dataset.i, 1); renderFormIns(); });
+}
+$('#o-iadd').onclick = () => {
+  const id = $('#o-isel').value, q = num($('#o-iq').value);
+  if (!id || q <= 0) return toast('Escolha o insumo e a quantidade');
+  formIns.push({id, q}); $('#o-iq').value = ''; renderFormIns();
+};
 function filNome(f){ const s = spoolById(f.spool); return s ? `${s.material} ${s.cor}` : (f.nomeManual || 'Carretel removido'); }
 function renderFormFil(){
   $('#o-filas').innerHTML = formFil.map((f, i) => {
@@ -868,12 +983,12 @@ function setModo(m){
 $$('#o-modo button').forEach(b => b.onclick = () => setModo(b.dataset.m));
 $('#o-status').addEventListener('change', e => setModo(e.target.value === 'A orçar' ? 'pedido' : 'orc'));
 function limparForm(){
-  editId = null; formFil = []; formCusto = null;
+  editId = null; formFil = []; formIns = []; formCusto = null;
   ['#o-cliente','#o-contato','#o-peca','#o-valor','#o-notas','#o-prazo','#o-inicio','#o-dur','#o-fg'].forEach(s => $(s).value = '');
   $('#o-qtd').value = 1; $('#o-qtd').dataset.prev = 1; $('#o-sinal').value = 0; $('#o-status').value = 'Orçamento';
   renderSelects(); setModo('orc'); $('#o-canal').value = S.calc.canal;
   $('#ordformtitle').textContent = 'Nova encomenda'; $('#o-salvar').textContent = 'Salvar encomenda'; $('#o-cancelar').style.display = 'none';
-  renderFormFil(); atualizaTotal();
+  renderFormFil(); renderFormIns(); atualizaTotal();
 }
 $('#o-cancelar').onclick = limparForm;
 
@@ -881,6 +996,9 @@ $('#o-cancelar').onclick = limparForm;
 const CONSOME = s => s === 'Pronta' || s === 'Entregue';
 function aplicaEstoque(o){
   const deve = CONSOME(o.status);
+  // insumos acompanham a baixa do filamento
+  if (deve && !o.baixado) (o.insumos || []).forEach(r => { const it = insById(r.id); r.tirado = 0; if (it) { r.tirado = Math.min(num(it.rest), num(r.q)); it.rest = +(num(it.rest) - r.tirado).toFixed(3); } });
+  else if (!deve && o.baixado) (o.insumos || []).forEach(r => { const it = insById(r.id); if (it) it.rest = +(num(it.rest) + (r.tirado ?? num(r.q))).toFixed(3); delete r.tirado; });
   if (deve && !o.baixado) { o.filamentos.forEach(f => { const s = spoolById(f.spool); f.tirado = 0; if (s) { f.tirado = Math.min(num(s.rest), num(f.g)); s.rest = num(s.rest) - f.tirado; } }); o.baixado = true; if (o.filamentos.some(f => spoolById(f.spool))) toast('Filamento descontado do estoque'); }
   else if (!deve && o.baixado) { o.filamentos.forEach(f => { const s = spoolById(f.spool); if (s) s.rest = num(s.rest) + (f.tirado ?? num(f.g)); delete f.tirado; }); o.baixado = false; if (o.filamentos.some(f => spoolById(f.spool))) toast('Filamento devolvido ao estoque'); }
 }
@@ -889,8 +1007,9 @@ $('#o-salvar').onclick = () => {
   if (!$('#o-cliente').value.trim() && !$('#o-peca').value.trim()) return toast('Preencha ao menos o cliente ou a peça');
   // carretel escolhido + gramas digitados, mas sem clicar em "Adicionar": adiciona sozinho
   if ($('#o-fsel').value && num($('#o-fg').value) > 0) { formFil.push({spool:$('#o-fsel').value, g:num($('#o-fg').value)}); $('#o-fg').value = ''; }
+  if ($('#o-isel').value && num($('#o-iq').value) > 0) { formIns.push({id:$('#o-isel').value, q:num($('#o-iq').value)}); $('#o-iq').value = ''; }
   const semOrc = $('#o-status').value === 'A orçar';
-  if (semOrc && !editId) { formFil = []; }
+  if (semOrc && !editId) { formFil = []; formIns = []; }
   const dados = {
     inicio: $('#o-inicio').value, duracao: num($('#o-dur').value),
     cliente: $('#o-cliente').value.trim(), contato: $('#o-contato').value.trim(), peca: $('#o-peca').value.trim(),
@@ -905,12 +1024,12 @@ $('#o-salvar').onclick = () => {
     const dif = +(dados.sinal - num(o.sinal)).toFixed(2);
     if (Math.abs(dif) > 0.004) { pagamentosDe(o, true); (o.pagamentos = o.pagamentos || []).push({v:dif, em:new Date().toISOString()}); }
     if (dados.status === 'Orçamento' && o.status === 'A orçar' && dados.valor > 0) avisar = 'orc-edit';
-    Object.assign(o, dados, {filamentos: formFil}); aplicaEstoque(o);
+    Object.assign(o, dados, {filamentos: formFil, insumos: formIns}); aplicaEstoque(o);
     toast('Encomenda atualizada');
   } else {
     // ao criar, o consumo informado é por unidade quando vem da calculadora; aqui já é o total da encomenda
     const agoraISO = new Date().toISOString();
-    const o = alvo = Object.assign({id:uid(), criado:agoraISO, baixado:false, filamentos:formFil, pagamentos: dados.sinal > 0 ? [{v:dados.sinal, em:agoraISO}] : []}, dados);
+    const o = alvo = Object.assign({id:uid(), criado:agoraISO, baixado:false, filamentos:formFil, insumos:formIns, pagamentos: dados.sinal > 0 ? [{v:dados.sinal, em:agoraISO}] : []}, dados);
     if (formCusto != null) o.custoUnit = formCusto;
     S.orders.unshift(o); aplicaEstoque(o);
     if (o.status === 'Pronta' || o.status === 'Orçamento') avisar = o;
@@ -928,6 +1047,7 @@ $('#o-qtd').addEventListener('change', () => {
   const q = Math.max(1, num($('#o-qtd').value)), prev = num($('#o-qtd').dataset.prev || 1);
   if (q !== prev) {
     if (formFil.length) { formFil.forEach(f => f.g = f.g / prev * q); renderFormFil(); }
+    if (formIns.length) { formIns.forEach(r => r.q = +(r.q / prev * q).toFixed(3)); renderFormIns(); }
     if (num($('#o-dur').value) > 0) $('#o-dur').value = +(num($('#o-dur').value) / prev * q).toFixed(2);
   }
   $('#o-qtd').dataset.prev = q;
@@ -941,7 +1061,7 @@ function editar(id){
   $('#o-valor').value = o.valor; $('#o-sinal').value = o.sinal; $('#o-prazo').value = o.prazo; $('#o-status').value = o.status;
   $('#o-canal').value = o.canal; $('#o-notas').value = o.notas; $('#o-inicio').value = o.inicio || ''; $('#o-dur').value = o.duracao || '';
   $('#o-qtd').dataset.prev = o.qtd; setModo(o.status === 'A orçar' ? 'pedido' : 'orc');
-  formFil = structuredClone(o.filamentos || []); renderFormFil(); atualizaTotal();
+  formFil = structuredClone(o.filamentos || []); formIns = structuredClone(o.insumos || []); renderFormFil(); renderFormIns(); atualizaTotal();
   $('#ordformtitle').textContent = 'Editando encomenda'; $('#o-salvar').textContent = 'Salvar alterações'; $('#o-cancelar').style.display = '';
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -993,6 +1113,7 @@ function renderEncomendas(){
   $('#enc-lista').innerHTML = lista.length ? lista.map(o => {
     const total = o.qtd * o.valor, falta = Math.max(0, total - o.sinal), p = prazoInfo(o);
     const canal = S.canais.find(c => c.id === o.canal);
+    const insTxt = (o.insumos || []).map(r => { const it = insById(r.id); return `${+num(r.q).toFixed(2)}× ${esc(it ? it.nome : 'insumo removido')}`; }).join(' · ');
     const fil = (o.filamentos || []).map(f => { const s = spoolById(f.spool); return `${s?`<span class="dot" style="background:${s.hex}"></span>`:''}${esc(filNome(f))} ${Math.round(f.g)}g`; }).join(' · ');
     const semOrc = o.status === 'A orçar', temNum = !!waNumero(o.contato);
     const agendaTxt = o.agenda ? `Na agenda${o.inicio ? ', impressão em ' + new Date(o.inicio).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : ''}` : '';
@@ -1003,7 +1124,7 @@ function renderEncomendas(){
     return `<div class="ordcard ${o.status==='Cancelada'?'cancel':''}" data-id="${o.id}">
       <div><div class="t">${esc(o.peca || '(sem nome)')} ${o.qtd>1?`<span style="color:var(--muted);font-weight:500">×${o.qtd}</span>`:''}</div>
         <div class="s">${esc(o.cliente || 'Cliente sem nome')}${o.contato?' · '+esc(o.contato):''}${canal && !semOrc?' · '+esc(canal.nome):''}</div>
-        ${o.notas?`<div class="s">Obs.: ${esc(o.notas)}</div>`:''}${fil?`<div class="s">${fil}${o.baixado && o.filamentos.some(f => spoolById(f.spool))?' · baixado do estoque':''}</div>`:''}
+        ${o.notas?`<div class="s">Obs.: ${esc(o.notas)}</div>`:''}${fil?`<div class="s">${fil}${o.baixado && o.filamentos.some(f => spoolById(f.spool))?' · baixado do estoque':''}</div>`:''}${insTxt?`<div class="s">📦 ${insTxt}</div>`:''}
         ${!semOrc && o.status!=='Cancelada' && !(o.filamentos||[]).some(f => spoolById(f.spool))?`<div class="s warn">Sem carretel do estoque, o filamento não será descontado</div>`:''}
         ${agendaTxt?`<div class="s cal">${agendaTxt}</div>`:''}</div>
       <div><div class="s">Prazo</div><div class="${p.cls}">${p.txt}</div>
@@ -1331,11 +1452,13 @@ function renderDashboard(){
 let snap = null, envioT = null, sincronizando = false;
 const itemSig = x => { const {upd, ...resto} = x; return JSON.stringify(resto); };
 const cfgSig = s => JSON.stringify([Object.assign({}, s.calc, {pedidoId: null}), s.canais, s.wpp]);
-const tirarSnap = () => ({ spools: new Map(S.spools.map(x => [x.id, itemSig(x)])), orders: new Map(S.orders.map(x => [x.id, itemSig(x)])), cfg: cfgSig(S) });
+const COLS = ['spools', 'orders', 'insumos'];
+const tirarSnap = () => Object.assign({ cfg: cfgSig(S) }, ...COLS.map(c => ({[c]: new Map((S[c] || []).map(x => [x.id, itemSig(x)]))})));
 function marcarMudancas(){
   if (!snap) { snap = tirarSnap(); return false; }
   const agora = Date.now(); let mudou = false; S.apagados = S.apagados || {};
-  for (const col of ['spools', 'orders']) {
+  for (const col of COLS) {
+    S[col] = S[col] || [];
     const ids = new Set(S[col].map(x => x.id));
     for (const x of S[col]) if (snap[col].get(x.id) !== itemSig(x)) { x.upd = agora; mudou = true; }
     for (const id of snap[col].keys()) if (!ids.has(id)) { S.apagados[id] = agora; mudou = true; }
@@ -1350,7 +1473,10 @@ function mesclar(a, b){
   for (const [k, v] of Object.entries(a.apagados || {})) apag[k] = Math.max(v, apag[k] || 0);
   const limite = Date.now() - 90 * 864e5; for (const k in apag) if (apag[k] < limite) delete apag[k];
   const out = { apagados: apag };
-  for (const col of ['spools', 'orders']) {
+  for (const col of COLS) {
+    // se um dos lados ainda não conhece a coleção (script antigo no Google), mantém a do outro lado
+    if (!(col in b)) { out[col] = a[col] || []; continue; }
+    if (!(col in a)) { out[col] = b[col]; continue; }
     const m = new Map();
     for (const x of (b[col] || [])) m.set(x.id, x);
     for (const x of (a[col] || [])) { const y = m.get(x.id); if (!y || (x.upd || 0) >= (y.upd || 0)) m.set(x.id, x); }
@@ -1361,14 +1487,15 @@ function mesclar(a, b){
   return out;
 }
 function precisaEnviar(local, remoto){
-  for (const col of ['spools', 'orders']) {
+  for (const col of COLS) {
+    if (!(col in remoto)) continue; // script antigo não guarda essa coleção: não adianta reenviar
     const m = new Map((remoto[col] || []).map(x => [x.id, x]));
     for (const x of local[col]) { const y = m.get(x.id); if (!y || (x.upd || 0) > (y.upd || 0)) return true; }
   }
   for (const [k, v] of Object.entries(local.apagados || {})) if (!remoto.apagados || (remoto.apagados[k] || 0) < v) return true;
   return (local.cfgAt || 0) > (remoto.cfgAt || 0);
 }
-const pacote = () => ({ spools:S.spools, orders:S.orders, calc:S.calc, canais:S.canais, wpp:S.wpp, cfgAt:S.cfgAt || 0, apagados:S.apagados || {} });
+const pacote = () => ({ spools:S.spools, orders:S.orders, insumos:S.insumos || [], calc:S.calc, canais:S.canais, wpp:S.wpp, cfgAt:S.cfgAt || 0, apagados:S.apagados || {} });
 const syncAtivo = () => !!(S.agenda.sync && S.agenda.url && S.agenda.token);
 function statusSync(estado, txt){
   const pill = $('#syncpill');
@@ -1400,7 +1527,7 @@ async function puxar(depoisDeEnviar){
     const remoto = r.dados ? JSON.parse(r.dados) : null;
     if (!remoto) { sincronizando = false; if (!depoisDeEnviar) return enviar(); statusSync('erro', 'O Drive não guardou os dados'); return; }
     flushSave();
-    const novo = (S.pristine && !S.syncOk) ? remoto : mesclar(pacote(), remoto);
+    const novo = (S.pristine && !S.syncOk) ? Object.assign({insumos:S.insumos}, remoto) : mesclar(pacote(), remoto);
     const enviarDeNovo = !depoisDeEnviar && precisaEnviar(novo, remoto);
     aplicarDados(novo);
     S.syncOk = true; gravarLocal();
@@ -1412,6 +1539,7 @@ async function puxar(depoisDeEnviar){
 function aplicarDados(d){
   const antes = JSON.stringify(pacote()), ped = S.calc.pedidoId;
   S.spools = d.spools || []; S.orders = d.orders || []; S.canais = d.canais || S.canais;
+  if ('insumos' in d) S.insumos = d.insumos || [];
   S.calc = Object.assign(structuredClone(PADRAO.calc), d.calc || {}); if (ped) S.calc.pedidoId = ped; else delete S.calc.pedidoId;
   S.wpp = Object.assign({}, S.wpp, d.wpp || {}); S.cfgAt = d.cfgAt || 0; S.apagados = d.apagados || {}; S.pristine = false;
   snap = tirarSnap(); gravarLocal();
@@ -1425,7 +1553,7 @@ function redesenhar(){
   $$('[data-k]').forEach(el => { const k = el.dataset.k; if (el.type === 'checkbox') el.checked = !!S.calc[k]; else el.value = S.calc[k] ?? ''; });
   [['#w-msg','msg'],['#w-msgOrc','msgOrc']].forEach(([s, k]) => $(s).value = S.wpp[k]);
   [['#w-auto','auto'],['#w-autoOrc','autoOrc']].forEach(([s, k]) => $(s).checked = S.wpp[k]);
-  wPrev(); renderFil(); renderCanais(); calc(); renderOrcbar(); renderSelects();
+  wPrev(); renderFil(); renderInsCalc(); renderCanais(); calc(); renderOrcbar(); renderSelects();
   if ($('#tab-estoque').classList.contains('on')) renderEstoque();
   if ($('#tab-encomendas').classList.contains('on')) renderEncomendas();
   if ($('#tab-dashboard').classList.contains('on')) renderDashboard();
@@ -1442,7 +1570,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.addEventListener('focus', () => puxar());
 setInterval(() => { if (document.visibilityState === 'visible') puxar(); }, 45000);
 
-renderFil(); renderCanais(); calc(); limparForm(); renderOrcbar();
+renderFil(); renderInsCalc(); renderCanais(); calc(); limparForm(); renderOrcbar();
 snap = tirarSnap();
 if (syncAtivo()) { statusSync('pend', 'Sincronizando…'); puxar(); } else statusSync(null, '');
 </script>

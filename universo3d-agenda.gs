@@ -83,7 +83,9 @@ function mesclar(a, b) {
   const limite = Date.now() - 90 * 864e5;
   Object.keys(apag).forEach(k => { if (apag[k] < limite) delete apag[k]; });
   const out = { apagados: apag };
-  ['spools', 'orders'].forEach(col => {
+  ['spools', 'orders', 'insumos'].forEach(col => {
+    if (!(col in b)) { out[col] = a[col] || []; return; }
+    if (!(col in a)) { out[col] = b[col]; return; }
     const m = new Map();
     (b[col] || []).forEach(x => m.set(x.id, x));
     (a[col] || []).forEach(x => { const y = m.get(x.id); if (!y || (x.upd || 0) >= (y.upd || 0)) m.set(x.id, x); });
