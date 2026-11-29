@@ -804,12 +804,18 @@ function salvarOrcamentoNoPedido(o){
   o.duracao = +(k.hrs / k.n * o.qtd).toFixed(2);
   o.insumos = insDaCalc(k.n, o.qtd);
   const antes = o.status; o.status = 'Orçamento'; aplicaEstoque(o);
-  delete S.calc.pedidoId; save(); renderOrcbar();
+  delete S.calc.pedidoId; save(); renderOrcbar(); resetarCalculadora();
   filtro = 'Ativas'; $('nav [data-tab="encomendas"]').click();
   toast(`Orçamento de ${brl(o.valor * o.qtd)} salvo no pedido`);
   if (antes === 'A orçar' && S.wpp.autoOrc) avisarWpp(o, 'orc');
 }
 let formCusto = null; // custo por peça vindo da calculadora
+function resetarCalculadora(){
+  Object.assign(S.calc, {nome:'', pecas:1, horas:0, minutos:0, maoMin:0, embalagem:0, outros:0, precoProprio:'',
+    fil:[{spool: S.spools[0]?.id || '', precoKg:100, g:0}]});
+  $$('[data-k]').forEach(el => { const k = el.dataset.k; if (el.type === 'checkbox') el.checked = !!S.calc[k]; else el.value = S.calc[k] ?? ''; });
+  save(); renderFil(); calc();
+}
 // insumos do estoque usados na mesa, convertidos para a quantidade de peças do pedido
 const ehInsumo = f => !spoolById(f.spool) && !!insById(f.spool);
 function insDaCalc(n, qtd){ return S.calc.fil.filter(f => ehInsumo(f) && num(f.g) > 0).map(f => ({id:f.spool, q: +(num(f.g) / n * qtd).toFixed(3)})); }
@@ -1006,7 +1012,7 @@ $('#o-salvar').onclick = () => {
     // ao criar, o consumo informado é por unidade quando vem da calculadora; aqui já é o total da encomenda
     const agoraISO = new Date().toISOString();
     const o = alvo = Object.assign({id:uid(), criado:agoraISO, baixado:false, filamentos:formFil, insumos:formIns, pagamentos: dados.sinal > 0 ? [{v:dados.sinal, em:agoraISO}] : []}, dados);
-    if (formCusto != null) o.custoUnit = formCusto;
+    if (formCusto != null) { o.custoUnit = formCusto; resetarCalculadora(); }
     S.orders.unshift(o); aplicaEstoque(o);
     if (o.status === 'Pronta' || o.status === 'Orçamento') avisar = o;
     toast('Encomenda salva');
