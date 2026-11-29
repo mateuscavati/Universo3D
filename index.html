@@ -173,7 +173,7 @@ body{overflow-x:hidden}
   .hdr-right>button,.hdr-right>label{display:none}
   .syncpill{padding:6px 10px}
   /* menu vira barra de abas embaixo */
-  nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);border-radius:0;background:#0a0f1fef}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:6px 2px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);border-radius:0;background:#0a0f1fef}
   nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px 2px;border-radius:12px;font-size:11.5px;line-height:1.1}
   nav button.on{background:transparent;color:var(--acc);box-shadow:none}
   nav button.on .ico{background:var(--acc-soft);box-shadow:0 0 0 1px #ff7a1a55}
@@ -317,6 +317,51 @@ body{overflow-x:hidden}
   #ins-tbl .c-del{position:absolute;right:0;top:34px}
   #ins-tbl .i-un{font-weight:700;align-self:center;text-align:left}
 }
+.fin-ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fin-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.ftbl td{font-size:13px;vertical-align:middle}
+.ftbl .ent{color:var(--ok);font-weight:700}.ftbl .sai{color:var(--bad);font-weight:700}
+.ftbl tfoot td{font-weight:800;border-top:2px solid var(--line);border-bottom:0}
+.orig{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.orig.auto{background:var(--blue-soft);color:#7fb2ff}.orig.man{background:#ffffff12;color:#c6cfe4}.orig.rec{background:var(--acc-soft);color:#ffa23a}
+.ftbl .acts-f{white-space:nowrap;text-align:right}
+.legenda{display:flex;gap:16px;font-size:12px;color:var(--muted);margin:-4px 0 6px}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pbars{display:flex;align-items:flex-end;gap:8px;height:200px;border-bottom:1px solid var(--line);padding-top:10px}
+.pbars .grp{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;min-width:0}
+.pbars .b{flex:1;max-width:22px;border-radius:4px 4px 0 0;outline:none}
+.pbars .b.e{background:#e76624}.pbars .b.s{background:#338ced}
+.pbars .b:hover,.pbars .b:focus{filter:brightness(1.25)}
+.ftano td,.ftano th{padding:8px 6px;font-size:13px;text-align:right;white-space:nowrap}
+.ftano td:first-child,.ftano th:first-child{text-align:left;text-transform:capitalize}
+.ftano th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--line)}
+.ftano tr.atual td{background:var(--acc-soft)}
+.ftano tfoot td{font-weight:800;border-top:2px solid var(--line)}
+.metabar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0}
+.metabar div{height:100%;background:var(--grad);border-radius:6px}
+.finaviso{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media (max-width:700px){
+  .fin-ctrl{width:100%}.fin-ctrl .mesnav{flex:1;justify-content:space-between}
+  #f-csv{width:100%}
+  .fin-head{flex-direction:column;align-items:stretch}#f-busca{width:100%!important}
+  #f-filtro{flex-wrap:nowrap;overflow-x:auto;max-width:100%;min-width:0;scrollbar-width:none}
+  #f-filtro .chip{flex:none}
+  .ftbl td.acts-f .btn{min-height:34px;padding:5px 10px;font-size:12px}
+  .ftbl thead{display:none}
+  .ftbl,.ftbl tbody,.ftbl tfoot{display:block}
+  .ftbl tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .ftbl td{border:0;padding:0}
+  .ftbl td.c-data{grid-column:1;font-size:12px;color:var(--muted)}
+  .ftbl td.c-desc{grid-column:1/-1;font-weight:600}
+  .ftbl td.c-cat{grid-column:1;font-size:12px;color:var(--muted)}
+  .ftbl td.c-org{grid-column:2;grid-row:1;text-align:right}
+  .ftbl td.c-val{grid-column:2;text-align:right}
+  .ftbl td.c-vazio,.ftbl td.c-saldo{display:none}
+  .ftbl td.acts-f{grid-column:1/-1;text-align:left}
+  .ftbl tfoot tr{display:flex;justify-content:space-between;flex-wrap:wrap}
+  .pbars{gap:3px;height:160px}
+  .ftano td:nth-child(5),.ftano th:nth-child(5){display:none}
+}
 footer{text-align:center;color:#4f5a78;font-size:12px;padding:10px 0 30px}
 </style>
 </head>
@@ -328,6 +373,7 @@ footer{text-align:center;color:#4f5a78;font-size:12px;padding:10px 0 30px}
     <button data-tab="estoque"><span class="ico">🧵</span><span class="lg">Estoque de filamentos</span><span class="sm">Estoque</span></button>
     <button data-tab="encomendas"><span class="ico">📦</span><span class="lg">Encomendas</span><span class="sm">Pedidos</span></button>
     <button data-tab="dashboard"><span class="ico">📊</span><span class="lg">Dashboard</span><span class="sm">Painel</span></button>
+    <button data-tab="fin"><span class="ico">💰</span><span class="lg">Financeiro</span><span class="sm">Finanças</span></button>
     <button data-tab="config"><span class="ico">⚙️</span><span class="lg">Configurações</span><span class="sm">Ajustes</span></button>
   </nav>
   <div class="hdr-right">
@@ -434,7 +480,7 @@ footer{text-align:center;color:#4f5a78;font-size:12px;padding:10px 0 30px}
     </div>
     <div style="overflow-x:auto">
     <table class="tbl"><thead><tr>
-      <th>Cor</th><th>Nome da cor</th><th>Material</th><th>Marca</th><th>Peso do carretel (g)</th><th>Restante (g)</th><th>Preço pago R$</th><th class="num">R$/kg</th><th>Nível</th><th>Alerta abaixo de (g)</th><th></th>
+      <th>Cor</th><th>Nome da cor</th><th>Material</th><th>Marca</th><th>Peso do carretel (g)</th><th>Restante (g)</th><th>Preço pago R$</th><th class="num">R$/kg</th><th>Nível</th><th>Alerta abaixo de (g)</th><th>Comprado em</th><th></th>
     </tr></thead><tbody id="est-tbl"></tbody></table>
     </div>
     <p class="note">Tudo é editável direto na tabela e salva sozinho. O "Restante" é descontado automaticamente quando uma encomenda vai para <b>Pronta</b> ou <b>Entregue</b>.</p>
@@ -447,7 +493,7 @@ footer{text-align:center;color:#4f5a78;font-size:12px;padding:10px 0 30px}
     </div>
     <div style="overflow-x:auto">
     <table class="tbl"><thead><tr>
-      <th>Nome</th><th>Categoria</th><th>Unidades no pacote</th><th>Preço do pacote R$</th><th class="num">Valor da unidade</th><th>Restante (un)</th><th>Nível</th><th>Alerta abaixo de (un)</th><th></th>
+      <th>Nome</th><th>Categoria</th><th>Unidades no pacote</th><th>Preço do pacote R$</th><th class="num">Valor da unidade</th><th>Restante (un)</th><th>Nível</th><th>Alerta abaixo de (un)</th><th>Comprado em</th><th></th>
     </tr></thead><tbody id="ins-tbl"></tbody></table>
     </div>
     <p class="note">Cadastre o pacote como comprou (ex.: 50 caixas por R$ 45,00) e a página calcula o valor de cada unidade para usar no orçamento. Ao registrar uma nova compra, some as unidades em "Restante".</p>
@@ -518,7 +564,67 @@ footer{text-align:center;color:#4f5a78;font-size:12px;padding:10px 0 30px}
     <div class="card"><h2>Peças mais vendidas</h2><div id="d-pecas"></div></div>
   </div>
   <div class="card"><h2>Encomendas agora, por status</h2><div class="pipe" id="d-pipe"></div></div>
-  <div id="d-tip" class="dtip" role="tooltip"></div>
+</section>
+
+<!-- ================= FINANCEIRO ================= -->
+<section class="tab" id="tab-fin">
+  <div class="dash-top">
+    <div><h1 class="dash-h1">Financeiro</h1><p class="note" style="margin:2px 0 0">Recebimentos das encomendas e compras do estoque entram sozinhos. O resto você lança aqui.</p></div>
+    <div class="fin-ctrl">
+      <div class="seg" id="f-modo" role="group" aria-label="Período" style="margin:0"><button type="button" data-m="mes" class="on">Mensal</button><button type="button" data-m="ano">Anual</button></div>
+      <div class="mesnav" role="group" aria-label="Período"><button class="btn gray sm" id="f-ant" aria-label="Anterior">‹</button><b id="f-per"></b><button class="btn gray sm" id="f-prox" aria-label="Próximo">›</button></div>
+      <button class="btn gray sm" id="f-csv">⬇ Exportar planilha</button>
+    </div>
+  </div>
+  <div class="kpis" id="f-kpis"></div>
+  <div id="f-aviso"></div>
+
+  <div id="f-mensal">
+    <div class="card">
+      <h2 id="f-form-t">Novo lançamento</h2>
+      <div class="seg" id="f-tipo" role="group" aria-label="Tipo"><button type="button" data-t="gasto" class="on">Gasto</button><button type="button" data-t="receita">Recebimento</button></div>
+      <div class="row">
+        <div class="f"><label for="f-data">Data</label><input id="f-data" type="date"></div>
+        <div class="f" style="grid-column:span 2"><label for="f-desc">Descrição</label><input id="f-desc" placeholder="Ex.: Conta de luz, bico 0.4, DAS do MEI"></div>
+        <div class="f"><label for="f-cat">Categoria</label><select id="f-cat"></select></div>
+        <div class="f"><label for="f-valor">Valor</label><div class="unit pre"><em>R$</em><input id="f-valor" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
+        <div class="f" style="justify-content:flex-end"><label class="check"><input type="checkbox" id="f-rec"><span>Repetir todo mês</span></label></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn" id="f-salvar">Adicionar lançamento</button>
+        <button class="btn gray" id="f-cancelar" style="display:none">Cancelar edição</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cardhead fin-head">
+        <h2 style="margin:0" id="f-tbl-t">Planilha do mês</h2>
+        <div class="chips" id="f-filtro"></div>
+        <input id="f-busca" placeholder="Buscar descrição ou categoria…" aria-label="Buscar lançamento" style="width:230px">
+      </div>
+      <div style="overflow-x:auto"><table class="tbl ftbl"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Origem</th><th class="num">Entrada</th><th class="num">Saída</th><th class="num">Saldo</th><th></th></tr></thead><tbody id="f-tbl"></tbody><tfoot id="f-tfoot"></tfoot></table></div>
+    </div>
+
+    <div class="dgrid">
+      <div class="card"><h2>Gastos por categoria</h2><div class="hbars" id="f-cats"></div></div>
+      <div class="card"><h2>Meta de faturamento do mês</h2>
+        <div class="row" style="grid-template-columns:1fr"><div class="f"><label for="f-meta">Meta mensal</label><div class="unit pre"><em>R$</em><input id="f-meta" type="number" min="0" step="50" placeholder="Ex.: 2000"></div></div></div>
+        <div id="f-meta-prog" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="f-anual" hidden>
+    <div class="card"><h2>Entradas e saídas por mês</h2>
+      <div class="legenda"><span><i style="background:#e76624"></i>Entradas</span><span><i style="background:#338ced"></i>Saídas</span></div>
+      <div class="pbars" id="f-ano-chart"></div><div class="vlabels" id="f-ano-lbl"></div>
+    </div>
+    <div class="card"><h2>Resumo do ano</h2><div style="overflow-x:auto"><table class="rank ftano" id="f-ano-tbl"></table></div></div>
+    <div class="dgrid">
+      <div class="card"><h2>Gastos por categoria no ano</h2><div class="hbars" id="f-ano-cats"></div></div>
+      <div class="card"><h2>Recebimentos por canal no ano</h2><div class="hbars" id="f-ano-canais"></div></div>
+    </div>
+  </div>
 </section>
 
 <!-- ================= CONFIGURAÇÕES ================= -->
@@ -573,6 +679,7 @@ footer{text-align:center;color:#4f5a78;font-size:12px;padding:10px 0 30px}
 </section>
 <footer>Universo 3D · calculadora, estoque e encomendas</footer>
 </main>
+<div id="d-tip" class="dtip" role="tooltip"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -619,6 +726,8 @@ if (!S.v) { S.calc = Object.assign(structuredClone(PADRAO.calc), {fil: S.calc?.f
 if (S.v === 2) { delete S.calc.consumo; S.v = 3; }
 if (S.v === 3) { S.calc.watts = 120; S.v = 4; }
 S.agenda = Object.assign({url:'', token:''}, S.agenda);
+S.lancamentos = S.lancamentos || [];
+S.fin = Object.assign({meta:0}, S.fin);
 // embalagens e insumos
 if (!S.insumos) S.insumos = [{id:'exemplo-caixa-kraft', nome:'Caixa kraft P', cat:'Embalagem', qtdPacote:50, precoPacote:45, rest:50, alerta:10}];
 if (S.calc.ins) { // versão anterior tinha uma lista separada de insumos na calculadora
@@ -641,6 +750,7 @@ $$('nav button').forEach(b => b.onclick = () => {
   if (b.dataset.tab === 'estoque') renderEstoque();
   if (b.dataset.tab === 'encomendas') renderEncomendas();
   if (b.dataset.tab === 'dashboard') renderDashboard();
+  if (b.dataset.tab === 'fin') renderFin();
   if (b.dataset.tab === 'calc') { renderFil(); calc(); renderOrcbar(); }
 });
 
@@ -855,6 +965,7 @@ function renderEstoque(){
       <td class="num c-pkg" data-l="R$/kg" data-pkg>${brl(precoKg(s))}</td>
       <td class="c-nivel" data-l="Nível"><div class="meter"><div style="width:${nivel*100}%;background:${baixo?'var(--bad)':nivel<.5?'var(--warn)':'var(--ok)'}"></div></div><small style="color:var(--muted)">${Math.round(nivel*100)}%</small></td>
       <td data-l="Alerta abaixo de (g)"><input type="number" min="0" data-sk="alerta" value="${s.alerta}" style="width:80px"></td>
+      <td data-l="Comprado em"><input type="date" data-sk="compraEm" value="${s.compraEm || ''}" style="width:140px"></td>
       <td class="c-del"><button class="x" data-del title="Excluir" aria-label="Excluir carretel">×</button></td></tr>`;
   }).join('') : `<tr><td colspan="11" class="empty">Nenhum carretel ainda. Use Adicionar carretel.</td></tr>`;
 
@@ -862,7 +973,7 @@ function renderEstoque(){
     const s = spoolById(tr.dataset.id);
     tr.querySelectorAll('[data-sk]').forEach(el => {
       el.addEventListener('input', () => {
-        const k = el.dataset.sk; s[k] = ['peso','rest','preco','alerta'].includes(k) ? num(el.value) : el.value; save();
+        const k = el.dataset.sk; s[k] = ['peso','rest','preco','alerta'].includes(k) ? num(el.value) : el.value; registrarCompra(s, 'spool'); save();
         tr.querySelector('[data-pkg]').textContent = brl(precoKg(s)); kpisEstoque();
       });
       el.addEventListener('change', () => renderEstoque());
@@ -886,18 +997,19 @@ function renderInsumos(){
       <td data-l="Restante (un)"><input type="number" min="0" data-ik="rest" value="${+num(i.rest).toFixed(2)}" style="width:80px;${baixo?'border-color:var(--bad);color:var(--bad);font-weight:700':''}"></td>
       <td class="c-nivel" data-l="Nível"><div class="meter"><div style="width:${nivel*100}%;background:${baixo?'var(--bad)':nivel<.5?'var(--warn)':'var(--ok)'}"></div></div></td>
       <td data-l="Alerta abaixo de (un)"><input type="number" min="0" data-ik="alerta" value="${i.alerta}" style="width:80px"></td>
+      <td data-l="Comprado em"><input type="date" data-ik="compraEm" value="${i.compraEm || ''}" style="width:140px"></td>
       <td class="c-del"><button class="x" data-del title="Excluir" aria-label="Excluir insumo">×</button></td></tr>`;
   }).join('') : `<tr><td colspan="9" class="empty">Nenhum insumo ainda. Use Adicionar insumo.</td></tr>`;
   $$('#ins-tbl tr[data-id]').forEach(tr => {
     const it = insById(tr.dataset.id);
     tr.querySelectorAll('[data-ik]').forEach(el => {
-      el.addEventListener('input', () => { const k = el.dataset.ik; it[k] = ['nome','cat'].includes(k) ? el.value : num(el.value); save(); tr.querySelector('[data-un]').textContent = brl(precoUnIns(it)); kpisEstoque(); });
+      el.addEventListener('input', () => { const k = el.dataset.ik; it[k] = ['nome','cat','compraEm'].includes(k) ? el.value : num(el.value); registrarCompra(it, 'insumo'); save(); tr.querySelector('[data-un]').textContent = brl(precoUnIns(it)); kpisEstoque(); });
       el.addEventListener('change', () => { renderInsumos(); renderFil(); calc(); });
     });
     tr.querySelector('[data-del]').onclick = e => { if (!confirmaInline(e.currentTarget)) return; S.insumos = S.insumos.filter(x => x.id !== it.id); S.calc.fil = S.calc.fil.filter(r => r.spool !== it.id); save(); renderInsumos(); renderFil(); calc(); };
   });
 }
-$('#addinsumo').onclick = () => { S.insumos.unshift({id:uid(), nome:'', cat:'Embalagem', qtdPacote:50, precoPacote:0, rest:50, alerta:10}); save(); renderInsumos(); kpisEstoque(); $('#ins-tbl [data-ik="nome"]').focus(); };
+$('#addinsumo').onclick = () => { S.insumos.unshift({id:uid(), nome:'', cat:'Embalagem', qtdPacote:50, precoPacote:0, rest:50, alerta:10, compraEm:hojeISO()}); save(); renderInsumos(); kpisEstoque(); $('#ins-tbl [data-ik="nome"]').focus(); };
 // confirmação sem janela: 1º clique arma, 2º clique confirma
 function confirmaInline(btn){
   if (btn.dataset.armed) return true;
@@ -919,7 +1031,7 @@ function kpisEstoque(){
 }
 $('#est-busca').addEventListener('input', renderEstoque);
 $('#addspool').onclick = () => {
-  S.spools.unshift({id:uid(), cor:'', hex:'#888888', material:'PLA', marca:'', peso:1000, rest:1000, preco:0, alerta:150});
+  S.spools.unshift({id:uid(), cor:'', hex:'#888888', material:'PLA', marca:'', peso:1000, rest:1000, preco:0, alerta:150, compraEm:hojeISO()});
   save(); $('#est-busca').value = ''; renderEstoque();
   $('#est-tbl tr [data-sk="cor"]').focus();
 };
@@ -1429,11 +1541,180 @@ function renderDashboard(){
   sec.addEventListener('focusout', () => tip.classList.remove('on'));
 })();
 
+/* ---------- financeiro ---------- */
+const GASTO_CATS = ['Filamento','Insumos','Energia','Manutenção','Equipamentos','Frete','Marketing','Taxas de venda','Impostos (MEI)','Outros'];
+const RECEITA_CATS = ['Encomendas','Venda avulsa','Outros'];
+function hojeISO(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+const dataLocal = s => new Date(String(s).length === 10 ? s + 'T12:00:00' : s);
+const isoDe = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// compra de carretel/insumo vira um gasto automático (e continua no histórico se o item for apagado)
+function registrarCompra(item, tipo){
+  const id = 'compra-' + item.id, valor = tipo === 'spool' ? num(item.preco) : num(item.precoPacote);
+  const i = S.lancamentos.findIndex(l => l.id === id);
+  if (!item.compraEm || valor <= 0) { if (i >= 0) S.lancamentos.splice(i, 1); return; }
+  const l = { id, tipo:'gasto', origem:'compra', ref:item.id, data:item.compraEm, valor,
+    cat: tipo === 'spool' ? 'Filamento' : 'Insumos',
+    desc: tipo === 'spool' ? `Carretel ${item.material} ${item.cor}${item.marca ? ' · ' + item.marca : ''} (${num(item.peso)} g)` : `${item.nome || 'Insumo'} (${num(item.qtdPacote)} un)` };
+  if (i >= 0) S.lancamentos[i] = Object.assign(S.lancamentos[i], l); else S.lancamentos.push(l);
+}
+// todas as linhas de um mês: automáticas (encomendas, taxas, compras) + manuais + recorrentes
+function lancamentosDoMes(ch){
+  const out = [];
+  S.orders.forEach(o => {
+    pagamentosDe(o).forEach(p => { if (mesChave(p.em) === ch && num(p.v)) out.push({data:isoDe(new Date(p.em)), desc:`${o.peca || 'Encomenda'}${o.qtd > 1 ? ' ×' + o.qtd : ''} · ${o.cliente || 'cliente'}`, cat:'Encomendas', tipo:'receita', valor:num(p.v), origem:'auto', canal:o.canal, ord:o.id}); });
+    const dv = dataVenda(o), c = S.canais.find(x => x.id === o.canal);
+    if (dv && c && mesChave(dv) === ch) { const t = taxasEm(num(o.valor), c) * num(o.qtd); if (t > 0.004) out.push({data:isoDe(new Date(dv)), desc:`Taxa ${c.nome} · ${o.peca || 'encomenda'}`, cat:'Taxas de venda', tipo:'gasto', valor:t, origem:'auto', ord:o.id}); }
+  });
+  const ano = Math.floor(ch / 12), m = ch % 12, ult = new Date(ano, m + 1, 0).getDate();
+  S.lancamentos.forEach(l => {
+    const d = dataLocal(l.data), k = mesChave(d);
+    if (l.recorrente) {
+      if (k > ch || (l.fim != null && ch > l.fim)) return;
+      out.push(Object.assign({}, l, {data:isoDe(new Date(ano, m, Math.min(d.getDate(), ult))), origem:'rec', lid:l.id}));
+    } else if (k === ch) out.push(Object.assign({}, l, {origem: l.origem === 'compra' ? 'auto' : 'man', lid:l.id}));
+  });
+  return out.sort((a, b) => a.data.localeCompare(b.data));
+}
+const totaisDe = ls => { const e = somar(ls.filter(l => l.tipo === 'receita'), l => l.valor), s = somar(ls.filter(l => l.tipo === 'gasto'), l => l.valor); return {e, s, saldo:e - s}; };
+
+let fModo = 'mes', fMes = mesChave(new Date()), fAno = new Date().getFullYear(), fFiltro = 'Todos', fEdit = null, fTipo = 'gasto';
+function setFTipo(t){ fTipo = t; $$('#f-tipo button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); const cats = t === 'gasto' ? GASTO_CATS : RECEITA_CATS, atual = $('#f-cat').value; $('#f-cat').innerHTML = cats.map(c => `<option>${c}</option>`).join(''); if (cats.includes(atual)) $('#f-cat').value = atual; }
+$$('#f-tipo button').forEach(b => b.onclick = () => setFTipo(b.dataset.t));
+$$('#f-modo button').forEach(b => b.onclick = () => { fModo = b.dataset.m; $$('#f-modo button').forEach(x => x.classList.toggle('on', x === b)); renderFin(); });
+$('#f-ant').onclick = () => { if (fModo === 'mes') fMes--; else fAno--; renderFin(); };
+$('#f-prox').onclick = () => { if (fModo === 'mes') fMes++; else fAno++; renderFin(); };
+$('#f-busca').addEventListener('input', () => renderFin());
+$('#f-meta').addEventListener('input', e => { S.fin.meta = num(e.target.value); save(); metaFin(); });
+function limparFinForm(){
+  fEdit = null; setFTipo('gasto'); $('#f-cat').value = 'Outros';
+  const hoje = new Date(), d = mesChave(hoje) === fMes ? hoje : new Date(Math.floor(fMes / 12), fMes % 12, 1);
+  $('#f-data').value = isoDe(d); $('#f-desc').value = ''; $('#f-valor').value = ''; $('#f-rec').checked = false;
+  $('#f-form-t').textContent = 'Novo lançamento'; $('#f-salvar').textContent = 'Adicionar lançamento'; $('#f-cancelar').style.display = 'none';
+}
+$('#f-cancelar').onclick = limparFinForm;
+$('#f-salvar').onclick = () => {
+  const valor = num($('#f-valor').value), data = $('#f-data').value, desc = $('#f-desc').value.trim();
+  if (!data) return toast('Escolha a data'); if (valor <= 0) return toast('Digite o valor');
+  const dados = {tipo:fTipo, data, desc: desc || $('#f-cat').value, cat:$('#f-cat').value, valor, recorrente:$('#f-rec').checked};
+  if (fEdit) { const l = S.lancamentos.find(x => x.id === fEdit); Object.assign(l, dados); if (!dados.recorrente) delete l.fim; toast('Lançamento atualizado'); }
+  else { S.lancamentos.push(Object.assign({id:uid(), origem:'manual'}, dados)); toast(dados.recorrente ? 'Lançamento salvo: vai se repetir todo mês' : 'Lançamento salvo'); }
+  save(); fMes = mesChave(dataLocal(data)); limparFinForm(); renderFin();
+};
+function editarLanc(id){
+  const l = S.lancamentos.find(x => x.id === id); if (!l) return; fEdit = id;
+  setFTipo(l.tipo); $('#f-cat').value = l.cat; $('#f-data').value = l.data; $('#f-desc').value = l.desc; $('#f-valor').value = l.valor; $('#f-rec').checked = !!l.recorrente;
+  $('#f-form-t').textContent = 'Editando lançamento'; $('#f-salvar').textContent = 'Salvar alterações'; $('#f-cancelar').style.display = '';
+  $('#f-form-t').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function metaFin(){
+  const meta = num(S.fin.meta), e = totaisDe(lancamentosDoMes(fMes)).e;
+  if (!(meta > 0)) { $('#f-meta-prog').innerHTML = '<p class="note" style="margin:0">Defina uma meta para acompanhar o faturamento do mês.</p>'; return; }
+  const pctv = e / meta * 100, atual = mesChave(new Date()), diasRest = fMes === atual ? new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate() - new Date().getDate() + 1 : 0;
+  $('#f-meta-prog').innerHTML = `<div style="display:flex;justify-content:space-between;font-size:13px"><b>${brl(e)}</b><span style="color:var(--muted)">de ${brl(meta)}</span></div>
+    <div class="metabar"><div style="width:${Math.min(100, pctv)}%"></div></div>
+    <p class="note" style="margin:0">${pctv >= 100 ? `🎉 Meta batida (${pct(pctv)}).` : `${pct(pctv)} da meta. Faltam <b>${brl(meta - e)}</b>${diasRest ? `, cerca de ${brl((meta - e) / diasRest)} por dia nos ${diasRest} dias restantes` : ''}.`}</p>`;
+}
+
+function renderFin(){
+  const atual = mesChave(new Date());
+  $('#f-mensal').hidden = fModo !== 'mes'; $('#f-anual').hidden = fModo !== 'ano';
+  if (fModo === 'mes') { const t = nomeMes(fMes, true); $('#f-per').textContent = t.charAt(0).toUpperCase() + t.slice(1); }
+  else $('#f-per').textContent = String(fAno);
+  if (!$('#f-cat').options.length) limparFinForm();
+  $('#f-meta').value = S.fin.meta || '';
+
+  // aviso: itens do estoque sem data de compra
+  const semData = S.spools.filter(s => !s.compraEm && num(s.preco) > 0).length + (S.insumos || []).filter(i => !i.compraEm && num(i.precoPacote) > 0).length;
+  $('#f-aviso').innerHTML = semData ? `<div class="finaviso">⚠️ ${semData} ite${semData === 1 ? 'm' : 'ns'} do estoque sem data de compra não entra${semData === 1 ? '' : 'm'} nos gastos. Preencha "Comprado em" no estoque.<button class="btn gray sm" onclick="document.querySelector('nav [data-tab=estoque]').click()">Ir ao estoque</button></div>` : '';
+
+  const aReceber = somar(S.orders.filter(o => VENDIDA(o) && faltaPagar(o)), o => Math.max(0, num(o.qtd) * num(o.valor) - num(o.sinal)));
+  if (fModo === 'mes') {
+    const ls = lancamentosDoMes(fMes), t = totaisDe(ls), ant = totaisDe(lancamentosDoMes(fMes - 1));
+    const dif = (v, a, inv) => a ? `<div class="d ${(v >= a) !== !!inv ? 'up' : 'down'}">${v >= a ? '▲' : '▼'} ${pct(Math.abs((v - a) / a * 100))} vs. ${nomeMes(fMes - 1)}</div>` : `<div class="d">sem dados em ${nomeMes(fMes - 1)}</div>`;
+    $('#f-kpis').innerHTML = `
+      <div class="kpi"><div class="l">Entradas</div><div class="v" style="color:var(--ok)">${brl(t.e)}</div>${dif(t.e, ant.e)}</div>
+      <div class="kpi"><div class="l">Saídas</div><div class="v" style="color:var(--bad)">${brl(t.s)}</div>${dif(t.s, ant.s, true)}</div>
+      <div class="kpi"><div class="l">Saldo do mês</div><div class="v" style="color:${t.saldo >= 0 ? 'var(--ok)' : 'var(--bad)'}">${brl(t.saldo)}</div><div class="d">${t.e ? `margem de ${pct(t.saldo / t.e * 100)}` : 'sem entradas'}</div></div>
+      <div class="kpi"><div class="l">A receber (hoje)</div><div class="v">${brl(aReceber)}</div><div class="d">de encomendas confirmadas</div></div>`;
+
+    // filtro e tabela
+    const filtros = ['Todos','Entradas','Saídas','Automáticos','Manuais'];
+    $('#f-filtro').innerHTML = filtros.map(f => `<button class="chip ${f === fFiltro ? 'on' : ''}" data-f="${f}">${f}</button>`).join('');
+    $$('#f-filtro .chip').forEach(b => b.onclick = () => { fFiltro = b.dataset.f; renderFin(); });
+    const q = $('#f-busca').value.toLowerCase();
+    const vis = ls.filter(l => (fFiltro === 'Todos' || (fFiltro === 'Entradas' && l.tipo === 'receita') || (fFiltro === 'Saídas' && l.tipo === 'gasto') || (fFiltro === 'Automáticos' && l.origem === 'auto') || (fFiltro === 'Manuais' && l.origem !== 'auto'))
+      && (!q || `${l.desc} ${l.cat}`.toLowerCase().includes(q)));
+    let saldo = 0;
+    $('#f-tbl-t').textContent = `Planilha de ${nomeMes(fMes)}`;
+    $('#f-tbl').innerHTML = vis.length ? vis.map(l => {
+      saldo += l.tipo === 'receita' ? l.valor : -l.valor;
+      const org = l.origem === 'auto' ? '<span class="orig auto">Automático</span>' : l.origem === 'rec' ? '<span class="orig rec">Todo mês</span>' : '<span class="orig man">Manual</span>';
+      const editavel = l.lid && S.lancamentos.find(x => x.id === l.lid)?.origem !== 'compra';
+      const acoes = editavel ? `<button class="btn gray sm" data-fe="${l.lid}">Editar</button>${l.origem === 'rec' ? ` <button class="btn gray sm" data-fstop="${l.lid}" title="Para de repetir depois deste mês">Encerrar</button>` : ''} <button class="x" data-fdel="${l.lid}" aria-label="Excluir lançamento">×</button>` : (l.ord ? `<button class="btn gray sm" data-fo="${l.ord}">Ver encomenda</button>` : l.lid ? `<button class="btn gray sm" onclick="document.querySelector('nav [data-tab=estoque]').click()">Ver estoque</button>` : '');
+      return `<tr><td class="c-data">${dataLocal(l.data).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})}</td><td class="c-desc">${esc(l.desc)}</td><td class="c-cat">${esc(l.cat)}</td><td class="c-org">${org}</td>
+        ${l.tipo === 'receita' ? `<td class="num ent c-val">${brl(l.valor)}</td><td class="num c-vazio"></td>` : `<td class="num c-vazio"></td><td class="num sai c-val">−${brl(l.valor)}</td>`}
+        <td class="num c-saldo" style="color:${saldo >= 0 ? 'var(--ink)' : 'var(--bad)'}">${brl(saldo)}</td><td class="acts-f">${acoes}</td></tr>`;
+    }).join('') : `<tr><td colspan="8" class="empty">Nenhum lançamento ${fFiltro !== 'Todos' || q ? 'com esse filtro ' : ''}em ${nomeMes(fMes)}.</td></tr>`;
+    const tv = totaisDe(vis);
+    $('#f-tfoot').innerHTML = vis.length ? `<tr><td colspan="4">Total ${fFiltro !== 'Todos' || q ? '(filtrado)' : 'do mês'}</td><td class="num ent">${brl(tv.e)}</td><td class="num sai">−${brl(tv.s)}</td><td class="num" style="color:${tv.saldo >= 0 ? 'var(--ok)' : 'var(--bad)'}">${brl(tv.saldo)}</td><td></td></tr>` : '';
+    $$('#f-tbl [data-fe]').forEach(b => b.onclick = () => editarLanc(b.dataset.fe));
+    $$('#f-tbl [data-fstop]').forEach(b => b.onclick = () => { const l = S.lancamentos.find(x => x.id === b.dataset.fstop); l.fim = fMes; save(); toast(`Não se repete mais depois de ${nomeMes(fMes)}`); renderFin(); });
+    $$('#f-tbl [data-fdel]').forEach(b => b.onclick = e => { if (!confirmaInline(e.currentTarget)) return; S.lancamentos = S.lancamentos.filter(x => x.id !== b.dataset.fdel); if (fEdit === b.dataset.fdel) limparFinForm(); save(); renderFin(); });
+    $$('#f-tbl [data-fo]').forEach(b => b.onclick = () => { filtro = 'Todas'; $('nav [data-tab="encomendas"]').click(); const el = $(`#enc-lista .ordcard[data-id="${b.dataset.fo}"]`); if (el) { el.scrollIntoView({block:'center'}); el.style.outline = '2px solid var(--acc)'; setTimeout(() => el.style.outline = '', 1800); } });
+
+    // gastos por categoria
+    const porCat = {}; ls.filter(l => l.tipo === 'gasto').forEach(l => porCat[l.cat] = (porCat[l.cat] || 0) + l.valor);
+    $('#f-cats').innerHTML = hbarsHTML(Object.entries(porCat).map(([nome, v]) => ({nome, v, extra: t.s ? pct(v / t.s * 100) : ''})).sort((a, b) => b.v - a.v), brl);
+    metaFin();
+  } else {
+    // ----- anual -----
+    const meses = Array.from({length:12}, (_, i) => { const ch = fAno * 12 + i, ls = lancamentosDoMes(ch); return Object.assign({ch, ls}, totaisDe(ls)); });
+    const tot = meses.reduce((a, m) => ({e:a.e + m.e, s:a.s + m.s}), {e:0, s:0}); tot.saldo = tot.e - tot.s;
+    const comMov = meses.filter(m => m.e || m.s), melhor = meses.reduce((a, m) => m.saldo > a.saldo ? m : a, {saldo:-Infinity});
+    const tAnt = Array.from({length:12}, (_, i) => totaisDe(lancamentosDoMes((fAno - 1) * 12 + i))).reduce((a, m) => a + m.e, 0);
+    $('#f-kpis').innerHTML = `
+      <div class="kpi"><div class="l">Entradas em ${fAno}</div><div class="v" style="color:var(--ok)">${brl(tot.e)}</div><div class="d">${tAnt ? `${tot.e >= tAnt ? '▲' : '▼'} ${pct(Math.abs((tot.e - tAnt) / tAnt * 100))} vs. ${fAno - 1}` : 'valor recebido no ano'}</div></div>
+      <div class="kpi"><div class="l">Saídas em ${fAno}</div><div class="v" style="color:var(--bad)">${brl(tot.s)}</div><div class="d">gastos e taxas</div></div>
+      <div class="kpi"><div class="l">Saldo do ano</div><div class="v" style="color:${tot.saldo >= 0 ? 'var(--ok)' : 'var(--bad)'}">${brl(tot.saldo)}</div><div class="d">${tot.e ? `margem de ${pct(tot.saldo / tot.e * 100)}` : 'sem entradas'}</div></div>
+      <div class="kpi"><div class="l">Média mensal</div><div class="v">${brl(comMov.length ? tot.saldo / comMov.length : 0)}</div><div class="d">${comMov.length ? `saldo em ${comMov.length} ${comMov.length === 1 ? 'mês' : 'meses'} com movimento` : 'sem movimento'}${melhor.ch != null && melhor.saldo > 0 ? ` · melhor: ${nomeMes(melhor.ch)}` : ''}</div></div>`;
+    const max = Math.max(...meses.map(m => Math.max(m.e, m.s)), 0) || 1;
+    $('#f-ano-chart').innerHTML = meses.map(m => `<div class="grp">
+      <div class="b e" tabindex="0" data-tl="Entradas · ${nomeMes(m.ch)}" data-tv="${brl(m.e)}" style="height:${m.e / max * 100}%"></div>
+      <div class="b s" tabindex="0" data-tl="Saídas · ${nomeMes(m.ch)}" data-tv="${brl(m.s)}" style="height:${m.s / max * 100}%"></div></div>`).join('');
+    $('#f-ano-lbl').innerHTML = meses.map(m => `<span>${nomeMes(m.ch).slice(0, 3)}</span>`).join('');
+    let acum = 0;
+    $('#f-ano-tbl').innerHTML = `<thead><tr><th>Mês</th><th>Entradas</th><th>Saídas</th><th>Saldo</th><th>Acumulado</th></tr></thead><tbody>` + meses.map(m => { acum += m.saldo; return `<tr class="${m.ch === atual ? 'atual' : ''}"><td>${nomeMes(m.ch)}</td><td style="color:var(--ok)">${m.e ? brl(m.e) : '—'}</td><td style="color:var(--bad)">${m.s ? '−' + brl(m.s) : '—'}</td><td style="color:${m.saldo >= 0 ? 'var(--ink)' : 'var(--bad)'};font-weight:700">${m.e || m.s ? brl(m.saldo) : '—'}</td><td style="color:var(--muted)">${brl(acum)}</td></tr>`; }).join('')
+      + `</tbody><tfoot><tr><td>Total</td><td style="color:var(--ok)">${brl(tot.e)}</td><td style="color:var(--bad)">−${brl(tot.s)}</td><td style="color:${tot.saldo >= 0 ? 'var(--ok)' : 'var(--bad)'}">${brl(tot.saldo)}</td><td></td></tr></tfoot>`;
+    const porCat = {}, porCanal = {};
+    meses.forEach(m => m.ls.forEach(l => { if (l.tipo === 'gasto') porCat[l.cat] = (porCat[l.cat] || 0) + l.valor; else { const c = l.canal ? (S.canais.find(x => x.id === l.canal)?.nome || 'Sem canal') : l.cat; porCanal[c] = (porCanal[c] || 0) + l.valor; } }));
+    $('#f-ano-cats').innerHTML = hbarsHTML(Object.entries(porCat).map(([nome, v]) => ({nome, v, extra: tot.s ? pct(v / tot.s * 100) : ''})).sort((a, b) => b.v - a.v), brl);
+    $('#f-ano-canais').innerHTML = hbarsHTML(Object.entries(porCanal).map(([nome, v]) => ({nome, v, extra: tot.e ? pct(v / tot.e * 100) : ''})).sort((a, b) => b.v - a.v), brl);
+  }
+}
+// exporta a planilha (CSV no padrão do Excel em português)
+$('#f-csv').onclick = () => {
+  const chs = fModo === 'mes' ? [fMes] : Array.from({length:12}, (_, i) => fAno * 12 + i);
+  const linhas = [['Data','Descrição','Categoria','Tipo','Origem','Valor']];
+  chs.forEach(ch => lancamentosDoMes(ch).forEach(l => linhas.push([dataLocal(l.data).toLocaleDateString('pt-BR'), l.desc, l.cat, l.tipo === 'receita' ? 'Entrada' : 'Saída', l.origem === 'auto' ? 'Automático' : l.origem === 'rec' ? 'Todo mês' : 'Manual', (l.tipo === 'receita' ? l.valor : -l.valor).toFixed(2).replace('.', ',')])));
+  const csv = '﻿' + linhas.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  a.download = `universo3d-financeiro-${fModo === 'mes' ? (Math.floor(fMes / 12) + '-' + String(fMes % 12 + 1).padStart(2, '0')) : fAno}.csv`; a.click();
+};
+// tooltip também no gráfico anual
+(() => {
+  const tip = $('#d-tip'), sec = $('#tab-fin');
+  const mostrar = (el, x, y) => { tip.textContent = ''; const b = document.createElement('b'); b.textContent = el.dataset.tv; tip.append(b, document.createTextNode(el.dataset.tl)); tip.classList.add('on'); const w = tip.offsetWidth; tip.style.left = Math.min(innerWidth - w - 8, Math.max(8, x - w / 2)) + 'px'; tip.style.top = Math.max(8, y - tip.offsetHeight - 12) + 'px'; };
+  sec.addEventListener('pointermove', e => { const el = e.target.closest('[data-tv]'); if (el) mostrar(el, e.clientX, e.clientY); else tip.classList.remove('on'); });
+  sec.addEventListener('pointerleave', () => tip.classList.remove('on'));
+  sec.addEventListener('focusin', e => { const el = e.target.closest('[data-tv]'); if (el) { const r = el.getBoundingClientRect(); mostrar(el, r.left + r.width / 2, r.top); } });
+  sec.addEventListener('focusout', () => tip.classList.remove('on'));
+})();
+
 /* ---------- sincronização (Google Drive via Apps Script) ---------- */
 let snap = null, envioT = null, sincronizando = false;
 const itemSig = x => { const {upd, ...resto} = x; return JSON.stringify(resto); };
-const cfgSig = s => JSON.stringify([Object.assign({}, s.calc, {pedidoId: null}), s.canais, s.wpp]);
-const COLS = ['spools', 'orders', 'insumos'];
+const cfgSig = s => JSON.stringify([Object.assign({}, s.calc, {pedidoId: null}), s.canais, s.wpp, s.fin]);
+const COLS = ['spools', 'orders', 'insumos', 'lancamentos'];
 const tirarSnap = () => Object.assign({ cfg: cfgSig(S) }, ...COLS.map(c => ({[c]: new Map((S[c] || []).map(x => [x.id, itemSig(x)]))})));
 function marcarMudancas(){
   if (!snap) { snap = tirarSnap(); return false; }
@@ -1464,7 +1745,8 @@ function mesclar(a, b){
     out[col] = [...m.values()].filter(x => !(x.id in apag && apag[x.id] >= (x.upd || 0)));
   }
   const cfg = (a.cfgAt || 0) >= (b.cfgAt || 0) ? a : b;
-  for (const k of ['calc', 'canais', 'wpp', 'cfgAt']) out[k] = cfg[k];
+  for (const k of ['calc', 'canais', 'wpp', 'cfgAt', 'fin']) out[k] = cfg[k];
+  if (out.fin === undefined) out.fin = a.fin || b.fin; // script antigo não guarda a meta
   return out;
 }
 function precisaEnviar(local, remoto){
@@ -1476,7 +1758,7 @@ function precisaEnviar(local, remoto){
   for (const [k, v] of Object.entries(local.apagados || {})) if (!remoto.apagados || (remoto.apagados[k] || 0) < v) return true;
   return (local.cfgAt || 0) > (remoto.cfgAt || 0);
 }
-const pacote = () => ({ spools:S.spools, orders:S.orders, insumos:S.insumos || [], calc:S.calc, canais:S.canais, wpp:S.wpp, cfgAt:S.cfgAt || 0, apagados:S.apagados || {} });
+const pacote = () => ({ spools:S.spools, orders:S.orders, insumos:S.insumos || [], lancamentos:S.lancamentos || [], fin:S.fin, calc:S.calc, canais:S.canais, wpp:S.wpp, cfgAt:S.cfgAt || 0, apagados:S.apagados || {} });
 const syncAtivo = () => !!(S.agenda.sync && S.agenda.url && S.agenda.token);
 function statusSync(estado, txt){
   const pill = $('#syncpill');
@@ -1508,7 +1790,7 @@ async function puxar(depoisDeEnviar){
     const remoto = r.dados ? JSON.parse(r.dados) : null;
     if (!remoto) { sincronizando = false; if (!depoisDeEnviar) return enviar(); statusSync('erro', 'O Drive não guardou os dados'); return; }
     flushSave();
-    const novo = (S.pristine && !S.syncOk) ? Object.assign({insumos:S.insumos}, remoto) : mesclar(pacote(), remoto);
+    const novo = (S.pristine && !S.syncOk) ? Object.assign({insumos:S.insumos, lancamentos:S.lancamentos, fin:S.fin}, remoto) : mesclar(pacote(), remoto);
     const enviarDeNovo = !depoisDeEnviar && precisaEnviar(novo, remoto);
     aplicarDados(novo);
     S.syncOk = true; gravarLocal();
@@ -1521,6 +1803,8 @@ function aplicarDados(d){
   const antes = JSON.stringify(pacote()), ped = S.calc.pedidoId;
   S.spools = d.spools || []; S.orders = d.orders || []; S.canais = d.canais || S.canais;
   if ('insumos' in d) S.insumos = d.insumos || [];
+  if ('lancamentos' in d) S.lancamentos = d.lancamentos || [];
+  if (d.fin) S.fin = Object.assign({meta:0}, d.fin);
   S.calc = Object.assign(structuredClone(PADRAO.calc), d.calc || {}); if (ped) S.calc.pedidoId = ped; else delete S.calc.pedidoId;
   S.wpp = Object.assign({}, S.wpp, d.wpp || {}); S.cfgAt = d.cfgAt || 0; S.apagados = d.apagados || {}; S.pristine = false;
   snap = tirarSnap(); gravarLocal();
@@ -1538,6 +1822,7 @@ function redesenhar(){
   if ($('#tab-estoque').classList.contains('on')) renderEstoque();
   if ($('#tab-encomendas').classList.contains('on')) renderEncomendas();
   if ($('#tab-dashboard').classList.contains('on')) renderDashboard();
+  if ($('#tab-fin').classList.contains('on')) renderFin();
 }
 $('#s-ativo').checked = !!S.agenda.sync;
 $('#s-ativo').addEventListener('change', e => {

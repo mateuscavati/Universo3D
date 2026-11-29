@@ -18,7 +18,8 @@ No celular, abra o link no Chrome e use **⋮ → Adicionar à tela inicial** pa
 - Compara o preço e o lucro em todos os canais e simula o lucro de um preço definido por você.
 
 ### 🧵 Estoque de filamentos
-- Carretéis com cor, material, marca, peso, restante, preço pago e preço por kg.
+- Carretéis com cor, material, marca, peso, restante, preço pago, preço por kg e data da compra.
+- **Embalagens e insumos** (caixas, ímãs, tintas…): preço do pacote, valor por unidade calculado e unidades restantes. Entram no orçamento pelo mesmo campo dos filamentos.
 - Alerta de carretel acabando e valor total em estoque.
 - O filamento sai do estoque automaticamente quando uma encomenda fica **Pronta** ou **Entregue**, e volta se o status retroceder.
 
@@ -28,6 +29,17 @@ No celular, abra o link no Chrome e use **⋮ → Adicionar à tela inicial** pa
 - Controle de sinal e valor a receber. Encomendas não pagas continuam em **Ativas**, mesmo depois de entregues.
 - Prazos com destaque para encomendas atrasadas ou próximas do vencimento.
 - **WhatsApp:** botão para conversar com o cliente, envio do orçamento e aviso de "pronta para entrega ou retirada", com mensagens editáveis e variáveis como `{cliente}`, `{peca}`, `{total}`, `{sinal}` e `{prazo}`.
+
+### 📊 Dashboard
+- Faturamento, vendas fechadas, ticket médio, lucro estimado, entregas no prazo e valores a receber do mês.
+- Análises automáticas e gráficos: recebimentos por dia, últimos 6 meses, vendas por canal, filamento consumido, melhores clientes e peças mais vendidas.
+
+### 💰 Financeiro
+- Planilha mensal de entradas e saídas, com saldo acumulado linha a linha.
+- **Lançamentos automáticos:** recebimentos das encomendas (inclusive parciais), taxas dos canais de venda e compras de filamento e insumos (pela data de compra do estoque).
+- Lançamentos manuais (luz, manutenção, frete, DAS do MEI…) e **gastos fixos que se repetem todo mês**.
+- Visão **anual** com gráfico de entradas × saídas, resumo mês a mês e saldo acumulado.
+- Gastos por categoria, recebimentos por canal, meta de faturamento mensal e exportação da planilha em CSV (abre no Excel).
 
 ### ⚙️ Configurações
 - Taxas dos canais de venda.
