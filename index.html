@@ -667,7 +667,7 @@ footer{text-align:center;color:#4f5a78;font-size:12px;padding:10px 0 30px}
 
   <div class="card">
     <h2>📲 Mensagens no WhatsApp</h2>
-    <p class="note" style="margin:-6px 0 12px">Variáveis: {cliente}, {peca}, {qtd}, {valor}, {total}, {sinal} (50% do total), {restante}, {prazo}. O número usado é o do campo <b>WhatsApp do cliente</b> (com DDD).</p>
+    <p class="note" style="margin:-6px 0 12px">Variáveis: {cliente}, {peca}, {qtd}, {valor}, {total}, {sinal} (50% do total), {restante}, {prazo}. Na mensagem de pronta: {pagamento} (diz se já está pago, se só o sinal foi pago ou quanto falta), {recebido} e {falta}. O número usado é o do campo <b>WhatsApp do cliente</b> (com DDD).</p>
     <div class="row" style="grid-template-columns:1fr 1fr;align-items:start">
       <div class="f"><label class="check"><input type="checkbox" id="w-autoOrc"><span>Enviar <b>orçamento</b> ao criar uma encomenda</span></label>
         <textarea id="w-msgOrc" rows="10"></textarea>
@@ -737,8 +737,15 @@ if (S.calc.ins) { // versão anterior tinha uma lista separada de insumos na cal
   delete S.calc.ins;
 }
 if (S.calc.embalagem == null) S.calc.embalagem = 0;
-S.wpp = Object.assign({auto:true, msg:'Olá, {cliente}! Sua encomenda *{peca}* está pronta para entrega ou retirada. 🚀\n— Universo 3D',
+S.wpp = Object.assign({auto:true, msg:'Olá, {cliente}! Sua encomenda *{peca}* está pronta para entrega ou retirada. 🚀\n{pagamento}\n— Universo 3D',
   autoOrc:true, msgOrc:'Olá, {cliente}! Segue o orçamento da *Universo 3D* 🚀\n\n*{peca}*\nQuantidade: {qtd}\nValor unitário: {valor}\n*Total: {total}*\nPrazo: {prazo}\n\nPosso confirmar o pedido?'}, S.wpp);
+// mensagens antigas de "pronta" ganham a linha da situação do pagamento (uma vez só)
+function migrarMsgPronta(){
+  if (S.wpp.pgtoMig) return;
+  if (!/\{pagamento\}/.test(S.wpp.msg)) S.wpp.msg = /\n— /.test(S.wpp.msg) ? S.wpp.msg.replace(/\n— /, '\n{pagamento}\n— ') : S.wpp.msg + '\n\n{pagamento}';
+  S.wpp.pgtoMig = true;
+}
+migrarMsgPronta();
 S.calc = Object.assign(structuredClone(PADRAO.calc), S.calc);
 let saveT;
 function gravarLocal(){ try { localStorage.setItem('calc3d', JSON.stringify(S)); } catch(e){} }
@@ -1313,7 +1320,18 @@ function waTexto(o, tipo){
     .replace(/\{peca\}/g, o.peca || 'sua peça').replace(/\{qtd\}/g, o.qtd)
     .replace(/\{valor\}/g, brl(num(o.valor))).replace(/\{total\}/g, brl(num(o.valor) * num(o.qtd)))
     .replace(/\{prazo\}/g, prazo)
-    .replace(/\{sinal\}/g, brl(num(o.valor) * num(o.qtd) / 2)).replace(/\{restante\}/g, brl(num(o.valor) * num(o.qtd) / 2));
+    .replace(/\{sinal\}/g, brl(num(o.valor) * num(o.qtd) / 2)).replace(/\{restante\}/g, brl(num(o.valor) * num(o.qtd) / 2))
+    .replace(/\{recebido\}/g, brl(num(o.sinal))).replace(/\{falta\}/g, brl(Math.max(0, num(o.valor) * num(o.qtd) - num(o.sinal))))
+    .replace(/\{pagamento\}/g, textoPagamento(o))
+    .replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
+}
+// situação do pagamento para a mensagem de "pronta"
+function textoPagamento(o){
+  const total = num(o.valor) * num(o.qtd), pago = num(o.sinal), falta = Math.max(0, total - pago);
+  if (total <= 0) return '';
+  if (falta <= 0.005) return '✅ O pagamento já está quitado, é só retirar ou receber.';
+  if (pago > 0.005) return `💰 Já recebemos o sinal de *${brl(pago)}*. Falta *${brl(falta)}*, que pode ser pago na entrega ou retirada.`;
+  return `💰 O valor de *${brl(total)}* pode ser pago na entrega ou retirada.`;
 }
 function abrirConversa(o){
   const n = waNumero(o.contato);
@@ -1326,7 +1344,7 @@ function avisarWpp(o, tipo){
   window.open(`https://wa.me/${n}?text=${encodeURIComponent(waTexto(o, tipo))}`, '_blank');
   o[tipo === 'orc' ? 'orcEnviado' : 'avisado'] = new Date().toISOString(); save();
 }
-const exemplo = {cliente:'Ana Souza', peca:'Vaso geométrico', qtd:2, valor:34.9, prazo:''};
+const exemplo = {cliente:'Ana Souza', peca:'Vaso geométrico', qtd:2, valor:34.9, sinal:34.9, prazo:''};
 const wPrev = () => { $('#w-prev').textContent = waTexto(exemplo, 'pronta'); $('#w-prevOrc').textContent = waTexto(exemplo, 'orc'); };
 [['#w-msg','msg'],['#w-msgOrc','msgOrc']].forEach(([s, k]) => { $(s).value = S.wpp[k]; $(s).addEventListener('input', e => { S.wpp[k] = e.target.value; save(); wPrev(); }); });
 [['#w-auto','auto'],['#w-autoOrc','autoOrc']].forEach(([s, k]) => { $(s).checked = S.wpp[k]; $(s).addEventListener('change', e => { S.wpp[k] = e.target.checked; save(); }); });
@@ -1819,7 +1837,7 @@ function aplicarDados(d){
   if ('lancamentos' in d) S.lancamentos = d.lancamentos || [];
   if (d.fin) S.fin = Object.assign({meta:0}, d.fin);
   S.calc = Object.assign(structuredClone(PADRAO.calc), d.calc || {}); if (ped) S.calc.pedidoId = ped; else delete S.calc.pedidoId;
-  S.wpp = Object.assign({}, S.wpp, d.wpp || {}); S.cfgAt = d.cfgAt || 0; S.apagados = d.apagados || {}; S.pristine = false;
+  S.wpp = Object.assign({}, S.wpp, d.wpp || {}); if (d.wpp && !d.wpp.pgtoMig) { S.wpp.pgtoMig = false; migrarMsgPronta(); } S.cfgAt = d.cfgAt || 0; S.apagados = d.apagados || {}; S.pristine = false;
   snap = tirarSnap(); gravarLocal();
   if (antes !== JSON.stringify(pacote())) redesenhar();
 }
