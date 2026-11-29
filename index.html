@@ -317,6 +317,7 @@ body{overflow-x:hidden}
   #ins-tbl .c-del{position:absolute;right:0;top:34px}
   #ins-tbl .i-un{font-weight:700;align-self:center;text-align:left}
 }
+#f-meses-box[hidden]{display:none}
 .fin-ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .fin-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .ftbl td{font-size:13px;vertical-align:middle}
@@ -589,6 +590,7 @@ footer{text-align:center;color:#4f5a78;font-size:12px;padding:10px 0 30px}
         <div class="f"><label for="f-cat">Categoria</label><select id="f-cat"></select></div>
         <div class="f"><label for="f-valor">Valor</label><div class="unit pre"><em>R$</em><input id="f-valor" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
         <div class="f" style="justify-content:flex-end"><label class="check"><input type="checkbox" id="f-rec"><span>Repetir todo mês</span></label></div>
+        <div class="f" id="f-meses-box" hidden><label for="f-meses">Por quantos meses</label><div class="unit"><input id="f-meses" type="number" min="2" step="1" inputmode="numeric" placeholder="Sem fim"><em>meses</em></div><small id="f-meses-info">Deixe vazio para repetir sem data para acabar</small></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
         <button class="btn" id="f-salvar">Adicionar lançamento</button>
@@ -1570,7 +1572,7 @@ function lancamentosDoMes(ch){
     const d = dataLocal(l.data), k = mesChave(d);
     if (l.recorrente) {
       if (k > ch || (l.fim != null && ch > l.fim)) return;
-      out.push(Object.assign({}, l, {data:isoDe(new Date(ano, m, Math.min(d.getDate(), ult))), origem:'rec', lid:l.id}));
+      out.push(Object.assign({}, l, {data:isoDe(new Date(ano, m, Math.min(d.getDate(), ult))), origem:'rec', lid:l.id, parc: l.fim != null ? `${ch - k + 1}/${l.fim - k + 1}` : null}));
     } else if (k === ch) out.push(Object.assign({}, l, {origem: l.origem === 'compra' ? 'auto' : 'man', lid:l.id}));
   });
   return out.sort((a, b) => a.data.localeCompare(b.data));
@@ -1585,10 +1587,16 @@ $('#f-ant').onclick = () => { if (fModo === 'mes') fMes--; else fAno--; renderFi
 $('#f-prox').onclick = () => { if (fModo === 'mes') fMes++; else fAno++; renderFin(); };
 $('#f-busca').addEventListener('input', () => renderFin());
 $('#f-meta').addEventListener('input', e => { S.fin.meta = num(e.target.value); save(); metaFin(); });
+function infoMeses(){
+  const box = $('#f-meses-box'); box.hidden = !$('#f-rec').checked;
+  const n = Math.round(num($('#f-meses').value)), d = $('#f-data').value;
+  $('#f-meses-info').textContent = n >= 2 && d ? `Vai de ${nomeMes(mesChave(dataLocal(d)), true)} até ${nomeMes(mesChave(dataLocal(d)) + n - 1, true)} (${n} parcelas)` : 'Deixe vazio para repetir sem data para acabar';
+}
+['#f-rec','#f-meses','#f-data'].forEach(s => $(s).addEventListener('input', infoMeses));
 function limparFinForm(){
   fEdit = null; setFTipo('gasto'); $('#f-cat').value = 'Outros';
   const hoje = new Date(), d = mesChave(hoje) === fMes ? hoje : new Date(Math.floor(fMes / 12), fMes % 12, 1);
-  $('#f-data').value = isoDe(d); $('#f-desc').value = ''; $('#f-valor').value = ''; $('#f-rec').checked = false;
+  $('#f-data').value = isoDe(d); $('#f-desc').value = ''; $('#f-valor').value = ''; $('#f-rec').checked = false; $('#f-meses').value = ''; infoMeses();
   $('#f-form-t').textContent = 'Novo lançamento'; $('#f-salvar').textContent = 'Adicionar lançamento'; $('#f-cancelar').style.display = 'none';
 }
 $('#f-cancelar').onclick = limparFinForm;
@@ -1596,13 +1604,18 @@ $('#f-salvar').onclick = () => {
   const valor = num($('#f-valor').value), data = $('#f-data').value, desc = $('#f-desc').value.trim();
   if (!data) return toast('Escolha a data'); if (valor <= 0) return toast('Digite o valor');
   const dados = {tipo:fTipo, data, desc: desc || $('#f-cat').value, cat:$('#f-cat').value, valor, recorrente:$('#f-rec').checked};
-  if (fEdit) { const l = S.lancamentos.find(x => x.id === fEdit); Object.assign(l, dados); if (!dados.recorrente) delete l.fim; toast('Lançamento atualizado'); }
-  else { S.lancamentos.push(Object.assign({id:uid(), origem:'manual'}, dados)); toast(dados.recorrente ? 'Lançamento salvo: vai se repetir todo mês' : 'Lançamento salvo'); }
+  const n = Math.round(num($('#f-meses').value));
+  if (dados.recorrente && n === 1) dados.recorrente = false; // 1 mês = lançamento simples
+  if (dados.recorrente && n >= 2) { dados.fim = mesChave(dataLocal(data)) + n - 1; dados.parcelas = n; }
+  const msg = dados.recorrente ? (dados.parcelas ? `Lançamento salvo: ${dados.parcelas} meses, até ${nomeMes(dados.fim, true)}` : 'Lançamento salvo: vai se repetir todo mês') : 'Lançamento salvo';
+  if (fEdit) { const l = S.lancamentos.find(x => x.id === fEdit); delete l.fim; delete l.parcelas; Object.assign(l, dados); toast(msg.replace('Lançamento salvo', 'Lançamento atualizado')); }
+  else { S.lancamentos.push(Object.assign({id:uid(), origem:'manual'}, dados)); toast(msg); }
   save(); fMes = mesChave(dataLocal(data)); limparFinForm(); renderFin();
 };
 function editarLanc(id){
   const l = S.lancamentos.find(x => x.id === id); if (!l) return; fEdit = id;
   setFTipo(l.tipo); $('#f-cat').value = l.cat; $('#f-data').value = l.data; $('#f-desc').value = l.desc; $('#f-valor').value = l.valor; $('#f-rec').checked = !!l.recorrente;
+  $('#f-meses').value = l.recorrente && l.fim != null ? l.fim - mesChave(dataLocal(l.data)) + 1 : ''; infoMeses();
   $('#f-form-t').textContent = 'Editando lançamento'; $('#f-salvar').textContent = 'Salvar alterações'; $('#f-cancelar').style.display = '';
   $('#f-form-t').scrollIntoView({behavior:'smooth', block:'center'});
 }
@@ -1648,9 +1661,9 @@ function renderFin(){
     $('#f-tbl-t').textContent = `Planilha de ${nomeMes(fMes)}`;
     $('#f-tbl').innerHTML = vis.length ? vis.map(l => {
       saldo += l.tipo === 'receita' ? l.valor : -l.valor;
-      const org = l.origem === 'auto' ? '<span class="orig auto">Automático</span>' : l.origem === 'rec' ? '<span class="orig rec">Todo mês</span>' : '<span class="orig man">Manual</span>';
+      const org = l.origem === 'auto' ? '<span class="orig auto">Automático</span>' : l.origem === 'rec' ? `<span class="orig rec">${l.parc ? 'Parcela ' + l.parc : 'Todo mês'}</span>` : '<span class="orig man">Manual</span>';
       const editavel = l.lid && S.lancamentos.find(x => x.id === l.lid)?.origem !== 'compra';
-      const acoes = editavel ? `<button class="btn gray sm" data-fe="${l.lid}">Editar</button>${l.origem === 'rec' ? ` <button class="btn gray sm" data-fstop="${l.lid}" title="Para de repetir depois deste mês">Encerrar</button>` : ''} <button class="x" data-fdel="${l.lid}" aria-label="Excluir lançamento">×</button>` : (l.ord ? `<button class="btn gray sm" data-fo="${l.ord}">Ver encomenda</button>` : l.lid ? `<button class="btn gray sm" onclick="document.querySelector('nav [data-tab=estoque]').click()">Ver estoque</button>` : '');
+      const acoes = editavel ? `<button class="btn gray sm" data-fe="${l.lid}">Editar</button>${l.origem === 'rec' && (l.fim == null || l.fim > fMes) ? ` <button class="btn gray sm" data-fstop="${l.lid}" title="Para de repetir depois deste mês">Encerrar</button>` : ''} <button class="x" data-fdel="${l.lid}" aria-label="Excluir lançamento">×</button>` : (l.ord ? `<button class="btn gray sm" data-fo="${l.ord}">Ver encomenda</button>` : l.lid ? `<button class="btn gray sm" onclick="document.querySelector('nav [data-tab=estoque]').click()">Ver estoque</button>` : '');
       return `<tr><td class="c-data">${dataLocal(l.data).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})}</td><td class="c-desc">${esc(l.desc)}</td><td class="c-cat">${esc(l.cat)}</td><td class="c-org">${org}</td>
         ${l.tipo === 'receita' ? `<td class="num ent c-val">${brl(l.valor)}</td><td class="num c-vazio"></td>` : `<td class="num c-vazio"></td><td class="num sai c-val">−${brl(l.valor)}</td>`}
         <td class="num c-saldo" style="color:${saldo >= 0 ? 'var(--ink)' : 'var(--bad)'}">${brl(saldo)}</td><td class="acts-f">${acoes}</td></tr>`;
@@ -1695,7 +1708,7 @@ function renderFin(){
 $('#f-csv').onclick = () => {
   const chs = fModo === 'mes' ? [fMes] : Array.from({length:12}, (_, i) => fAno * 12 + i);
   const linhas = [['Data','Descrição','Categoria','Tipo','Origem','Valor']];
-  chs.forEach(ch => lancamentosDoMes(ch).forEach(l => linhas.push([dataLocal(l.data).toLocaleDateString('pt-BR'), l.desc, l.cat, l.tipo === 'receita' ? 'Entrada' : 'Saída', l.origem === 'auto' ? 'Automático' : l.origem === 'rec' ? 'Todo mês' : 'Manual', (l.tipo === 'receita' ? l.valor : -l.valor).toFixed(2).replace('.', ',')])));
+  chs.forEach(ch => lancamentosDoMes(ch).forEach(l => linhas.push([dataLocal(l.data).toLocaleDateString('pt-BR'), l.desc, l.cat, l.tipo === 'receita' ? 'Entrada' : 'Saída', l.origem === 'auto' ? 'Automático' : l.origem === 'rec' ? (l.parc ? 'Parcela ' + l.parc : 'Todo mês') : 'Manual', (l.tipo === 'receita' ? l.valor : -l.valor).toFixed(2).replace('.', ',')])));
   const csv = '﻿' + linhas.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
   a.download = `universo3d-financeiro-${fModo === 'mes' ? (Math.floor(fMes / 12) + '-' + String(fMes % 12 + 1).padStart(2, '0')) : fAno}.csv`; a.click();
